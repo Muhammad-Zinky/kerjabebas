@@ -1,0 +1,217 @@
+/* KerjaBebas - Pure Vanilla Retro CSS (< 15KB, Zero AI Slop) */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: #F6F6EF;
+    color: #111111;
+    font-family: Verdana, Arial, Tahoma, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+a {
+    color: #0000EE;
+    text-decoration: none;
+}
+
+a:visited {
+    color: #551A8B;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+.mono {
+    font-family: Consolas, "Courier New", Courier, monospace;
+}
+
+.muted {
+    color: #555555;
+}
+
+.container {
+    max-width: 1024px;
+    margin: 0 auto;
+    padding: 8px 12px;
+}
+
+/* Top Navbar */
+.topbar {
+    background-color: #E6E6DF;
+    border-bottom: 1px solid #CCCCCC;
+    padding: 6px 12px;
+}
+
+.topbar-inner {
+    max-width: 1024px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.topbar-brand {
+    font-weight: bold;
+    color: #111111;
+}
+
+.topbar-brand:visited {
+    color: #111111;
+}
+
+.topbar-nav, .topbar-user {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.inline-form {
+    display: inline;
+    margin: 0;
+    padding: 0;
+}
+
+/* Notices & Alerts */
+.notice {
+    border: 1px solid #CCCCCC;
+    background-color: #FFFFFF;
+    padding: 6px 8px;
+    margin: 8px 0;
+}
+
+.notice-warn {
+    border-color: #996600;
+    background-color: #FFFBE6;
+}
+
+.notice-error {
+    border-color: #CC0000;
+    background-color: #FFF0F0;
+    color: #990000;
+}
+
+/* Headings */
+h1, h2, h3 {
+    margin: 10px 0 6px 0;
+    font-weight: bold;
+    color: #111111;
+}
+
+h1 { font-size: 16px; }
+h2 { font-size: 14px; }
+h3 { font-size: 13px; }
+
+/* Tables */
+table.retro-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #FFFFFF;
+    margin: 8px 0;
+}
+
+table.retro-table th,
+table.retro-table td {
+    border: 1px solid #CCCCCC;
+    padding: 4px 6px;
+    text-align: left;
+    vertical-align: top;
+}
+
+table.retro-table th {
+    background-color: #EEEEEE;
+    font-weight: bold;
+}
+
+table.retro-table tr:hover td {
+    background-color: #FBFBF7;
+}
+
+/* Forms */
+.form-table {
+    border-collapse: collapse;
+    margin: 8px 0;
+}
+
+.form-table td {
+    padding: 4px 8px 4px 0;
+    vertical-align: top;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="url"],
+input[type="number"],
+select,
+textarea {
+    font-family: Verdana, Arial, Tahoma, sans-serif;
+    font-size: 13px;
+    color: #111111;
+    background-color: #FFFFFF;
+    border: 1px solid #999999;
+    border-radius: 0;
+    padding: 3px 5px;
+}
+
+textarea {
+    width: 100%;
+    max-width: 560px;
+}
+
+button,
+input[type="submit"] {
+    font-family: Verdana, Arial, Tahoma, sans-serif;
+    font-size: 13px;
+    color: #111111;
+    background-color: #EEEEEE;
+    border: 1px solid #888888;
+    border-radius: 0;
+    padding: 3px 8px;
+    cursor: pointer;
+}
+
+button:hover,
+input[type="submit"]:hover {
+    background-color: #E0E0E0;
+}
+
+.btn-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #0000EE;
+    font-family: Verdana, Arial, Tahoma, sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.btn-link:hover {
+    text-decoration: underline;
+    background: none;
+}
+
+/* Footer */
+.footer {
+    border-top: 1px solid #CCCCCC;
+    margin-top: 18px;
+    padding-top: 8px;
+    color: #555555;
+    font-size: 12px;
+}
+
+@media print {
+    .topbar, .no-print {
+        display: none;
+    }
+    body {
+        background-color: #FFFFFF;
+    }
+}
