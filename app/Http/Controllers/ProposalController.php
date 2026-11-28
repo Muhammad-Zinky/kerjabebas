@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Contract;
 use App\Models\Job;
 use App\Models\Proposal;
 use App\Models\User;
@@ -81,5 +82,44 @@ class ProposalController extends Controller
         ]);
 
         return back()->with('status', 'Status proposal diperbarui menjadi ' . $validated['status'] . '.');
+    }
+
+    public function accept(Proposal $proposal): RedirectResponse
+    {
+        $this->authorize('accept', $proposal);
+
+        $contract = DB::transaction(function () use ($proposal): ?Contract {
+            /** @var Job $job */
+            $job = Job::whereKey($proposal->job_id)->lockForUpdate()->firstOrFail();
+
+            if ($job->status !== 'open' || Contract::where('job_id', $job->id)->exists()) {
+                return null;
+            }
+
+            $proposal->update(['status' => 'accepted']);
+
+            Proposal::query()
+                ->where('job_id', $job->id)
+                ->where('id', '!=', $proposal->id)
+                ->whereIn('status', ['submitted', 'shortlisted'])
+                ->update(['status' => 'rejected']);
+
+            $job->update(['status' => 'in_progress']);
+
+            return Contract::create([
+                'job_id' => $job->id,
+                'client_id' => $job->client_id,
+                'freelancer_id' => $proposal->freelancer_id,
+                'agreed_amount' => $proposal->bid_amount,
+                'status' => 'active',
+            ]);
+        });
+
+        if ($contract === null) {
+            return back()->withErrors(['proposal' => 'Lowongan ini sudah memiliki kontrak aktif atau tidak lagi terbuka.']);
+        }
+
+        return redirect()->route('contracts.show', $contract)
+            ->with('status', 'Proposal diterima! Kontrak kerja telah dibuat.');
     }
 }

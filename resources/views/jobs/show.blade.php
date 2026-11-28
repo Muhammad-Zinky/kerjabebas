@@ -70,6 +70,16 @@
             </div>
         </div>
 
+        @if ($job->contract && auth()->check() && (auth()->id() === $job->contract->client_id || auth()->id() === $job->contract->freelancer_id || auth()->user()->role === 'admin'))
+            <div class="surface-card" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background-color: #F0FDF4; border-color: #BBF7D0;">
+                <div>
+                    <strong style="display: block; margin-bottom: 2px;">Kontrak Kerja Aktif Tersedia</strong>
+                    <span class="muted" style="font-size: 13px;">Kelola milestone, deliverable, pembayaran P2P, dan invoice di Workspace.</span>
+                </div>
+                <a href="{{ route('contracts.show', $job->contract) }}" class="btn-black-pill">Buka Contract Workspace &rarr;</a>
+            </div>
+        @endif
+
         @auth
             @if (auth()->user()->role === 'freelancer' && $job->client_id !== auth()->id())
                 <div class="surface-card">
@@ -164,6 +174,12 @@
                                         <td>
                                             @if ($proposal->status !== 'accepted')
                                                 <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                                    @if ($job->status === 'open')
+                                                        <form method="POST" action="{{ route('proposals.accept', $proposal) }}" class="inline-form" onsubmit="return confirm('Terima proposal dari u/{{ $proposal->freelancer->username }} dan buat kontrak?');">
+                                                            @csrf
+                                                            <button type="submit" class="btn-black-pill btn-sm">Accept Proposal</button>
+                                                        </form>
+                                                    @endif
                                                     <form method="POST" action="{{ route('proposals.status', $proposal) }}" class="inline-form">
                                                         @csrf
                                                         @method('PATCH')
@@ -177,6 +193,8 @@
                                                         <button type="submit" class="btn-danger-pill btn-sm">Tolak</button>
                                                     </form>
                                                 </div>
+                                            @elseif ($job->contract)
+                                                <a href="{{ route('contracts.show', $job->contract) }}" class="btn-black-pill btn-sm">Workspace</a>
                                             @else
                                                 <span class="muted">Diterima</span>
                                             @endif

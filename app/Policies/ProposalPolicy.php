@@ -19,4 +19,11 @@ class ProposalPolicy
     {
         return $user->id === $proposal->job->client_id || $user->role === 'admin';
     }
+
+    public function accept(User $user, Proposal $proposal): bool
+    {
+        return ($user->id === $proposal->job->client_id || $user->role === 'admin')
+            && $proposal->job->status === 'open'
+            && $proposal->status !== 'accepted';
+    }
 }
