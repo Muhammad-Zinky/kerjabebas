@@ -3,17 +3,16 @@
 @section('title', 'Verifikasi Email — KerjaBebas')
 
 @section('content')
-    <h1>Verifikasi Email Diperlukan</h1>
-
-    <div class="notice">
-        <p style="margin: 0 0 8px 0;">
-            Kami telah mengirimkan tautan verifikasi ke <strong class="mono">{{ auth()->user()->email }}</strong>.
+    <div class="auth-card">
+        <h1 class="page-title" style="margin-bottom: 8px;">Verifikasi Email Diperlukan</h1>
+        <p class="muted" style="margin: 0 0 20px 0;">
+            Kami telah mengirimkan tautan verifikasi ke <strong class="mono" style="color: var(--text-primary);">{{ auth()->user()->email }}</strong>.
             Silakan periksa kotak masuk Anda dan klik tautan tersebut sebelum mengakses fitur penuh.
         </p>
 
-        <form method="POST" action="{{ route('verification.send') }}" class="inline-form">
+        <form method="POST" action="{{ route('verification.send') }}">
             @csrf
-            <button type="submit">[Kirim Ulang Email Verifikasi]</button>
+            <button type="submit" class="btn-black-pill" style="width: 100%;">Kirim Ulang Email Verifikasi</button>
         </form>
     </div>
 @endsection

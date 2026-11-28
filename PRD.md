@@ -19,24 +19,24 @@
 
 ---
 
-## 3. Strict UI/UX Rules (Anti-AI Slop Guidelines)
+## 3. UI/UX Rules (Clean High-Contrast Job Portal)
 **AGENT MUST FOLLOW THESE RULES STRICTLY:**
-1. **Aesthetic Reference:** Hacker News, Craigslist, Old Reddit, McMaster-Carr. Function over form.
+1. **Aesthetic Reference:** Clean, modern, high-contrast job portal (dark charcoal header + crisp white/off-white content area with soft pastel job cards).
 2. **Color Palette:**
-   - Background: `#F6F6EF` (off-white) or `#FFFFFF`
-   - Primary Text: `#111111`
-   - Secondary Text: `#555555`
-   - Links: `#0000EE` (unvisited), `#551A8B` (visited)
-   - Borders: `1px solid #CCCCCC`
-   - Optional: Monochrome terminal Dark Mode (`#0D0D0D` bg, `#E0E0E0` text).
-3. **Typography:** System/classic fonts (`Verdana, Arial, Tahoma, sans-serif`) for UI, `monospace` for numbers, budgets, dates, and IDs. Dense sizing (`13px–14px`).
-4. **Layout:** HTML `<table>` and dense list rows. Crisp borders, minimal padding.
-5. **Buttons & Icons:** Native HTML inputs/buttons or bracketed text links like `[Edit]`, `[Hapus]`, `[Lamar]`, `[Setujui]`.
-6. **STRICTLY FORBIDDEN (NO AI SLOP):**
-   - NO gradients, glassmorphism, glowing shadows, or blur effects.
-   - NO bento grids, rounded cards (`border-radius` max `2px` or `0px`), or excessive whitespace.
-   - NO hero banners, vector illustrations, 3D graphics, or icon libraries (no Heroicons/Lucide/FontAwesome).
-   - NO scroll animations, page transitions, or skeleton loaders.
+   - Dark Header & Promo Card: `#141414` background, `#FFFFFF` primary text, `#A1A1AA` secondary text, `#262626` dividers.
+   - Light Content Area: `#F9FAFB` / `#FFFFFF` background, `#111827` primary text, `#6B7280` secondary text, `#E5E7EB` borders.
+   - Accent & Actions: Solid black pill (`#141414`) for primary buttons, light blue pill (`#60A5FA`) for dark-card CTA.
+   - Pastel Card Top Blocks (alternating): Peach (`#FFE1CC`), Mint (`#D4F6ED`), Lavender (`#E3DBFA`), Light Blue (`#DFF3FE`), Soft Pink (`#FBE2F4`), Soft Gray (`#ECEFF4`).
+3. **Typography:** Clean modern sans-serif (`Inter` or `Plus Jakarta Sans` via Google Fonts, fallback `system-ui, -apple-system, sans-serif`) for UI, `monospace` only for IDs, codes, and technical tokens.
+4. **Top Navbar & Filter Bar (Dark Theme):**
+   - Top row: "KerjaBebas" brand on the left, horizontal navigation in the center (`Job Board`, `Messages`, `Contracts`, `Post Job`) with white bottom border on active item, and user profile/quota info on the right.
+   - Second row (Job Board): Horizontal dark search & filter bar with thin vertical dividers (Keyword search, Skill Tag, Budget Type, Budget Range).
+5. **Job Board Layout (Light Theme, 2 Columns):**
+   - Left Sidebar (`±240px`): Dark rounded promo/quota card (`#141414`, `border-radius: 16px`) with light blue pill CTA (`#60A5FA`), followed by a clean `Filters` checkbox panel (Budget Type, popular Skill Tags).
+   - Main Content (Right): Header with "Available Jobs" + count pill badge and "Sort by" dropdown, followed by a responsive 3-column (2-column tablet, 1-column mobile) grid of job cards (`border-radius: 18px`, `1px solid #E5E7EB`) with pastel top block (`border-radius: 14px`, date pill, client name, bold title, thin skill pills) and white bottom bar (bold budget, applicant count, black `Details` pill button).
+6. **Other Pages (Auth, Job Detail, Profile, Proposal Table):**
+   - Consistent high-contrast design: `#141414` header, clean white cards (`1px solid #E5E7EB`, `border-radius: 14px`), black pill primary buttons, and clean rounded form inputs.
+7. **Tech Constraint:** Pure Vanilla CSS (`public/css/app.css` using CSS Variables, Flexbox, and CSS Grid). **NO Tailwind CSS, Bootstrap, or other CSS frameworks.**
 
 ---
 
