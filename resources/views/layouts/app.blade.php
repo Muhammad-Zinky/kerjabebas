@@ -24,15 +24,19 @@
                 <a href="#messages" class="nav-link is-muted" title="Segera hadir di Phase 5" aria-disabled="true">
                     Messages
                 </a>
-                <a href="#contracts" class="nav-link is-muted" title="Segera hadir di Phase 4" aria-disabled="true">
-                    Contracts
-                </a>
                 @auth
+                    <a href="{{ route('contracts.index') }}" class="nav-link {{ request()->routeIs('contracts.*') ? 'is-active' : '' }}">
+                        Contracts
+                    </a>
                     @if (in_array(auth()->user()->role, ['client', 'admin'], true))
                         <a href="{{ route('jobs.create') }}" class="nav-link {{ request()->routeIs('jobs.create') ? 'is-active' : '' }}">
                             Post Job
                         </a>
                     @endif
+                @else
+                    <a href="{{ route('login') }}" class="nav-link">
+                        Contracts
+                    </a>
                 @endauth
             </nav>
 

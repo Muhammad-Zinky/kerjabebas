@@ -860,6 +860,50 @@ button.btn-primary:disabled {
     padding: 28px;
 }
 
+.auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 18px 0;
+    color: var(--text-secondary);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background-color: var(--border-light);
+}
+
+.btn-google-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-input);
+    border-radius: var(--radius-pill);
+    padding: 10px 18px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-google-pill:hover {
+    background-color: #F3F4F6;
+    border-color: #9CA3AF;
+    text-decoration: none;
+}
+
 .section-heading {
     font-size: 17px;
     font-weight: 700;
@@ -993,20 +1037,130 @@ textarea.form-control {
 
 .status-pill.status-open,
 .status-pill.status-accepted,
-.status-pill.status-verified {
+.status-pill.status-verified,
+.status-pill.status-approved,
+.status-pill.status-completed {
     background-color: #D4F6ED;
     color: #065F46;
 }
 
-.status-pill.status-shortlisted {
+.status-pill.status-shortlisted,
+.status-pill.status-in_progress,
+.status-pill.status-active {
     background-color: #DFF3FE;
     color: #1E40AF;
 }
 
+.status-pill.status-in_review {
+    background-color: #E3DBFA;
+    color: #5B21B6;
+}
+
+.status-pill.status-revision,
+.status-pill.status-pending {
+    background-color: #FFE1CC;
+    color: #9A3412;
+}
+
 .status-pill.status-rejected,
-.status-pill.status-closed {
+.status-pill.status-closed,
+.status-pill.status-cancelled {
     background-color: #FEE2E2;
     color: #991B1B;
+}
+
+/* Milestone Cards */
+.milestone-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.milestone-item {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-inner);
+    padding: 20px;
+}
+
+.milestone-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.milestone-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.milestone-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.milestone-actions-box {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-light);
+}
+
+/* Invoice Sheet */
+.invoice-sheet {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-inner);
+    padding: 36px;
+}
+
+.invoice-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding-bottom: 24px;
+    border-bottom: 2px solid var(--bg-dark);
+    margin-bottom: 24px;
+}
+
+.invoice-parties {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-bottom: 28px;
+}
+
+.invoice-summary {
+    margin-top: 24px;
+    margin-left: auto;
+    max-width: 340px;
+    border-top: 1px solid var(--border-light);
+    padding-top: 12px;
+}
+
+.invoice-summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 14px;
+}
+
+.invoice-summary-total {
+    font-size: 17px;
+    font-weight: 700;
+    border-top: 2px solid var(--bg-dark);
+    margin-top: 6px;
+    padding-top: 10px;
 }
 
 /* Data Tables (Proposals, Contracts) */
@@ -1123,9 +1277,20 @@ table.data-table tr:last-child td {
 
 @media print {
     .site-header, .no-print, .site-footer {
-        display: none;
+        display: none !important;
     }
     body {
         background-color: #FFFFFF;
+        color: #000000;
+    }
+    .container {
+        max-width: 100%;
+        padding: 0;
+        margin: 0;
+    }
+    .invoice-sheet {
+        border: none;
+        padding: 0;
+        border-radius: 0;
     }
 }

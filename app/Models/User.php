@@ -15,6 +15,8 @@ use Illuminate\Notifications\Notifiable;
     'name',
     'username',
     'email',
+    'google_id',
+    'email_verified_at',
     'password',
     'role',
     'karma_score',
