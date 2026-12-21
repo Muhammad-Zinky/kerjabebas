@@ -52,6 +52,42 @@ pub struct MilestoneView {
     pub can_submit: bool,
 }
 
+#[derive(FromRow)]
+struct ChatMessageRow {
+    id: i64,
+    sender_id: i64,
+    sender_username: String,
+    body: String,
+    attachment_path: Option<String>,
+    created_at: String,
+}
+
+pub struct ChatMessageView {
+    pub id: i64,
+    pub is_mine: bool,
+    pub sender_username: String,
+    pub body: String,
+    pub attachment_url: Option<String>,
+    pub created_at: String,
+}
+
+#[derive(FromRow)]
+struct ReviewRow {
+    reviewer_username: String,
+    reviewee_username: String,
+    sentiment: String,
+    comment: String,
+    created_at: String,
+}
+
+pub struct ContractReviewView {
+    pub reviewer_username: String,
+    pub reviewee_username: String,
+    pub sentiment: String,
+    pub comment: String,
+    pub created_at: String,
+}
+
 #[derive(Template)]
 #[template(path = "contracts/index.html")]
 struct ContractsIndexTemplate {
@@ -82,6 +118,11 @@ struct ContractShowTemplate {
     is_client: bool,
     is_freelancer: bool,
     milestones: Vec<MilestoneView>,
+    messages: Vec<ChatMessageView>,
+    reviews: Vec<ContractReviewView>,
+    can_review: bool,
+    has_reviewed: bool,
+    is_completed: bool,
 }
 
 #[derive(Template)]
@@ -258,6 +299,74 @@ pub async fn show(
     let is_client = policies::can_manage_milestones(&user, &contract);
     let is_freelancer = policies::can_submit_deliverable(&user, &contract);
     let is_active = contract.status == "active";
+    let is_completed = contract.status == "completed";
+
+    let raw_messages = sqlx::query_as::<_, ChatMessageRow>(
+        r#"
+        SELECT m.id, m.sender_id, u.username AS sender_username, m.body, m.attachment_path, m.created_at
+        FROM messages m
+        JOIN users u ON u.id = m.sender_id
+        WHERE m.contract_id = ?
+        ORDER BY m.id ASC
+        "#,
+    )
+    .bind(contract.id)
+    .fetch_all(&state.pool)
+    .await?;
+
+    let messages = raw_messages
+        .into_iter()
+        .map(|m| ChatMessageView {
+            attachment_url: m
+                .attachment_path
+                .as_ref()
+                .map(|_| format!("/contracts/{}/messages/{}/attachment", contract.id, m.id)),
+            id: m.id,
+            is_mine: m.sender_id == user.id,
+            sender_username: m.sender_username,
+            body: m.body,
+            created_at: m.created_at,
+        })
+        .collect();
+
+    let raw_reviews = sqlx::query_as::<_, ReviewRow>(
+        r#"
+        SELECT
+            ru.username AS reviewer_username,
+            eu.username AS reviewee_username,
+            r.sentiment, r.comment, r.created_at
+        FROM reviews r
+        JOIN users ru ON ru.id = r.reviewer_id
+        JOIN users eu ON eu.id = r.reviewee_id
+        WHERE r.contract_id = ?
+        ORDER BY r.id ASC
+        "#,
+    )
+    .bind(contract.id)
+    .fetch_all(&state.pool)
+    .await?;
+
+    let reviews = raw_reviews
+        .into_iter()
+        .map(|r| ContractReviewView {
+            reviewer_username: r.reviewer_username,
+            reviewee_username: r.reviewee_username,
+            sentiment: r.sentiment,
+            comment: r.comment,
+            created_at: r.created_at,
+        })
+        .collect();
+
+    let (already_reviewed,): (i64,) =
+        sqlx::query_as("SELECT COUNT(*) FROM reviews WHERE contract_id = ? AND reviewer_id = ?")
+            .bind(contract.id)
+            .bind(user.id)
+            .fetch_one(&state.pool)
+            .await?;
+
+    let has_reviewed = already_reviewed > 0;
+    let can_review = policies::can_review_contract(&user, &contract) && !has_reviewed;
+
     let (flash_status, flash_error) = take_flash(&session).await;
 
     render_template(ContractShowTemplate {
@@ -278,6 +387,11 @@ pub async fn show(
         is_client,
         is_freelancer,
         milestones,
+        messages,
+        reviews,
+        can_review,
+        has_reviewed,
+        is_completed,
     })
 }
 
