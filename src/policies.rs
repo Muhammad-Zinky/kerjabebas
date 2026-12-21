@@ -35,3 +35,12 @@ pub fn can_manage_milestones(user: &User, contract: &Contract) -> bool {
 pub fn can_submit_deliverable(user: &User, contract: &Contract) -> bool {
     user.id == contract.freelancer_id
 }
+
+pub fn can_access_chat(user: &User, contract: &Contract) -> bool {
+    can_view_contract(user, contract)
+}
+
+pub fn can_review_contract(user: &User, contract: &Contract) -> bool {
+    contract.status == "completed"
+        && (user.id == contract.client_id || user.id == contract.freelancer_id)
+}

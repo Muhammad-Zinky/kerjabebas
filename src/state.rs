@@ -1,5 +1,8 @@
-use std::path::PathBuf;
+use std::{collections::HashMap, path::PathBuf, sync::Arc};
 use sqlx::SqlitePool;
+use tokio::sync::{broadcast, RwLock};
+
+pub type ChatHub = Arc<RwLock<HashMap<i64, broadcast::Sender<String>>>>;
 
 #[derive(Clone)]
 pub struct GoogleOAuthConfig {
@@ -30,6 +33,7 @@ pub struct AppState {
     pub http_client: reqwest::Client,
     pub google: GoogleOAuthConfig,
     pub app_url: String,
+    pub chat_hub: ChatHub,
 }
 
 impl AppState {
@@ -47,6 +51,24 @@ impl AppState {
             http_client: reqwest::Client::new(),
             google: GoogleOAuthConfig::from_env(),
             app_url,
+            chat_hub: Arc::new(RwLock::new(HashMap::new())),
         }
+    }
+
+    pub async fn get_or_create_room(&self, contract_id: i64) -> broadcast::Sender<String> {
+        {
+            let rooms = self.chat_hub.read().await;
+            if let Some(tx) = rooms.get(&contract_id) {
+                return tx.clone();
+            }
+        }
+        let mut rooms = self.chat_hub.write().await;
+        rooms
+            .entry(contract_id)
+            .or_insert_with(|| {
+                let (tx, _) = broadcast::channel(64);
+                tx
+            })
+            .clone()
     }
 }
