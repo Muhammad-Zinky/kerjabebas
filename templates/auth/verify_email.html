@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Verifikasi Email — KerjaBebas{% endblock %}
+
+{% block content %}
+    <div class="auth-card">
+        <h1 class="page-title" style="margin-bottom: 8px;">Verifikasi Email Diperlukan</h1>
+        {% if let Some(u) = user %}
+            <p class="muted" style="margin: 0 0 20px 0;">
+                Silakan verifikasi email <strong class="mono" style="color: var(--text-primary);">{{ u.email }}</strong> sebelum mengakses fitur penuh.
+            </p>
+        {% endif %}
+
+        <form method="POST" action="/email/verification-notification">
+            <button type="submit" class="btn-black-pill" style="width: 100%;">Verifikasi Email Sekarang</button>
+        </form>
+    </div>
+{% endblock %}

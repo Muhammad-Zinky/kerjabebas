@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profil — KerjaBebas{% endblock %}
+
+{% block content %}
+    <div class="container-narrow">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Edit Profil</h1>
+                <p class="page-subtitle mono">u/{{ profile.username }}</p>
+            </div>
+        </div>
+
+        <div class="surface-card">
+            <form method="POST" action="/profile" class="form-stack">
+                <div class="form-field">
+                    <label for="name" class="form-label">Nama Lengkap</label>
+                    <input type="text" id="name" name="name" class="form-control" value="{{ profile.name }}" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="bio" class="form-label">Bio</label>
+                    <textarea id="bio" name="bio" rows="5" class="form-control" placeholder="Ceritakan keahlian dan pengalaman Anda...">{% if let Some(b) = profile.bio %}{{ b }}{% endif %}</textarea>
+                </div>
+
+                <div class="form-field">
+                    <label for="github" class="form-label">GitHub URL</label>
+                    <input type="url" id="github" name="github" class="form-control" value="{{ github }}" placeholder="https://github.com/username">
+                </div>
+
+                <div class="form-field">
+                    <label for="linkedin" class="form-label">LinkedIn URL</label>
+                    <input type="url" id="linkedin" name="linkedin" class="form-control" value="{{ linkedin }}" placeholder="https://linkedin.com/in/username">
+                </div>
+
+                <div class="form-field">
+                    <label for="website" class="form-label">Website URL</label>
+                    <input type="url" id="website" name="website" class="form-control" value="{{ website }}" placeholder="https://example.com">
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-black-pill">Simpan Perubahan</button>
+                    <a href="/u/{{ profile.username }}" class="btn-outline-pill">Batal</a>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

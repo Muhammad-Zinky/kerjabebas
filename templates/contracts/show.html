@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Workspace Kontrak #{{ contract_id }} — KerjaBebas{% endblock %}
+
+{% block content %}
+    <div class="container-narrow">
+        <div style="margin-bottom: 16px;">
+            <a href="/contracts" class="muted" style="font-size: 13px;">&larr; Kembali ke Daftar Kontrak</a>
+        </div>
+
+        <div class="page-header">
+            <div>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                    <span class="mono muted" style="font-size: 13px;">KONTRAK #{{ contract_id }}</span>
+                    <span class="status-pill status-{{ contract_status }}">{{ contract_status }}</span>
+                </div>
+                <h1 class="page-title">{{ job_title }}</h1>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <a href="/contracts/{{ contract_id }}/invoice" class="btn-outline-pill">Lihat Invoice</a>
+                {% if is_client && is_active %}
+                    <form method="POST" action="/contracts/{{ contract_id }}/complete" class="inline-form" onsubmit="return confirm('Tandai kontrak ini sebagai selesai?');">
+                        <button type="submit" class="btn-black-pill">Selesaikan Kontrak</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="surface-card">
+            <div class="meta-grid">
+                <div class="meta-box">
+                    <div class="meta-box-label">Client</div>
+                    <div class="meta-box-value"><a href="/u/{{ client_username }}">u/{{ client_username }}</a></div>
+                </div>
+                <div class="meta-box">
+                    <div class="meta-box-label">Freelancer</div>
+                    <div class="meta-box-value"><a href="/u/{{ freelancer_username }}">u/{{ freelancer_username }}</a></div>
+                </div>
+                <div class="meta-box">
+                    <div class="meta-box-label">Nilai Disepakati</div>
+                    <div class="meta-box-value">Rp {{ agreed_amount_fmt }}</div>
+                </div>
+                <div class="meta-box">
+                    <div class="meta-box-label">Disetujui / Dibayar</div>
+                    <div class="meta-box-value">
+                        Rp {{ approved_amount_fmt }}
+                        <span class="muted" style="font-size: 12px; font-weight: 500;">(Lunas: Rp {{ paid_amount_fmt }})</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if is_client && is_active %}
+            <div class="surface-card">
+                <h2 class="section-heading">Tambah Milestone Baru</h2>
+                <form method="POST" action="/contracts/{{ contract_id }}/milestones" class="form-stack">
+                    <div class="form-grid-2">
+                        <div class="form-field">
+                            <label for="title" class="form-label">Judul Milestone</label>
+                            <input type="text" id="title" name="title" class="form-control" required placeholder="Contoh: Desain Wireframe & Mockup">
+                        </div>
+                        <div class="form-grid-2" style="gap: 12px;">
+                            <div class="form-field">
+                                <label for="amount" class="form-label">Nominal (Rp)</label>
+                                <input type="number" id="amount" name="amount" class="form-control" min="1000" required placeholder="500000">
+                            </div>
+                            <div class="form-field">
+                                <label for="due_date" class="form-label">Tenggat (Opsional)</label>
+                                <input type="date" id="due_date" name="due_date" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="description" class="form-label">Deskripsi Deliverable (Opsional)</label>
+                        <textarea id="description" name="description" rows="2" class="form-control" style="min-height: 70px;" placeholder="Rincian hasil kerja yang diharapkan pada tahap ini..."></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-black-pill">Tambah Milestone</button>
+                        <span class="form-hint">Total milestone saat ini: Rp {{ total_milestones_fmt }}</span>
+                    </div>
+                </form>
+            </div>
+        {% endif %}
+
+        <div class="page-header" style="margin-top: 24px; margin-bottom: 14px;">
+            <h2 class="section-heading" style="margin: 0;">Daftar Milestone ({{ milestones.len() }})</h2>
+        </div>
+
+        {% if milestones.is_empty() %}
+            <div class="surface-card" style="text-align: center; padding: 36px 24px;">
+                <p class="muted" style="margin: 0;">Belum ada milestone. Client dapat menambahkan milestone di atas.</p>
+            </div>
+        {% else %}
+            <div class="milestone-list">
+                {% for m in milestones %}
+                    <article class="milestone-item">
+                        <div class="milestone-head">
+                            <div>
+                                <span class="mono muted" style="font-size: 12px;">MILESTONE #{{ m.index }}</span>
+                                <h3 class="milestone-title">{{ m.title }}</h3>
+                            </div>
+                            <span class="status-pill status-{{ m.status }}">{{ m.status_label }}</span>
+                        </div>
+
+                        <div class="milestone-meta">
+                            <span>Nominal: <strong style="color: var(--text-primary);">Rp {{ m.amount_formatted }}</strong></span>
+                            {% if let Some(dd) = m.due_date %}
+                                <span>Tenggat: <strong class="mono" style="color: var(--text-primary);">{{ dd }}</strong></span>
+                            {% endif %}
+                            {% if m.has_payment_proof %}
+                                <span class="status-pill status-approved">Dibayar (P2P)</span>
+                            {% endif %}
+                        </div>
+
+                        {% if let Some(desc) = m.description %}
+                            <p style="margin: 0 0 12px 0; color: var(--text-secondary);">{{ desc }}</p>
+                        {% endif %}
+
+                        {% if let Some(durl) = m.deliverable_url %}
+                            <div class="notice" style="background-color: var(--bg-page); margin-bottom: 10px; padding: 10px 14px;">
+                                <strong style="font-size: 13px;">Deliverable Terkirim:</strong>
+                                {% if m.deliverable_is_http %}
+                                    <a href="{{ durl }}" target="_blank" rel="noopener noreferrer" style="margin-left: 6px; text-decoration: underline;">
+                                        {{ durl }} &nearr;
+                                    </a>
+                                {% else %}
+                                    <a href="/contracts/{{ contract_id }}/milestones/{{ m.id }}/deliverable" target="_blank" class="btn-outline-pill btn-sm" style="margin-left: 8px;">
+                                        Unduh / Lihat File Deliverable
+                                    </a>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                        {% if m.has_payment_proof %}
+                            <div class="notice notice-success" style="margin-bottom: 10px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                                <span><strong>Bukti Transfer P2P Tersedia</strong> &mdash; Milestone telah ditandai dibayar oleh Client.</span>
+                                <a href="/contracts/{{ contract_id }}/milestones/{{ m.id }}/payment-proof" target="_blank" class="btn-outline-pill btn-sm">
+                                    Lihat Bukti Transfer
+                                </a>
+                            </div>
+                        {% endif %}
+
+                        {% if is_freelancer && is_active %}
+                            {% if m.status == "pending" %}
+                                <div class="milestone-actions-box">
+                                    <form method="POST" action="/contracts/{{ contract_id }}/milestones/{{ m.id }}/start" class="inline-form">
+                                        <button type="submit" class="btn-outline-pill btn-sm" style="margin-bottom: 12px;">Mulai Kerjakan (In Progress)</button>
+                                    </form>
+                                </div>
+                            {% endif %}
+
+                            {% if m.can_submit %}
+                                <div class="milestone-actions-box">
+                                    <form method="POST" action="/contracts/{{ contract_id }}/milestones/{{ m.id }}/deliverable" enctype="multipart/form-data" class="form-stack" style="gap: 10px;">
+                                        <strong style="font-size: 13px;">
+                                            {% if m.status == "revision" %}Kirim Revisi Hasil Kerja{% else %}Kirim Hasil Kerja (Deliverable){% endif %}
+                                        </strong>
+                                        <div class="form-grid-2">
+                                            <div class="form-field">
+                                                <label class="form-label" style="font-size: 12px;">URL Hasil Kerja (GitHub, Figma, Drive, dll)</label>
+                                                <input type="url" name="deliverable_url" class="form-control" placeholder="https://...">
+                                            </div>
+                                            <div class="form-field">
+                                                <label class="form-label" style="font-size: 12px;">Atau Unggah File (maks. 10MB)</label>
+                                                <input type="file" name="deliverable_file" class="form-control" style="padding: 7px 10px;">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <button type="submit" class="btn-black-pill btn-sm">Kirim untuk Review</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            {% endif %}
+                        {% endif %}
+
+                        {% if is_client && m.status == "in_review" %}
+                            <div class="milestone-actions-box" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                <span style="font-size: 13px; font-weight: 600;">Review Deliverable:</span>
+                                <form method="POST" action="/contracts/{{ contract_id }}/milestones/{{ m.id }}/review" class="inline-form">
+                                    <input type="hidden" name="decision" value="approve">
+                                    <button type="submit" class="btn-black-pill btn-sm">Approve Milestone</button>
+                                </form>
+                                <form method="POST" action="/contracts/{{ contract_id }}/milestones/{{ m.id }}/review" class="inline-form">
+                                    <input type="hidden" name="decision" value="revision">
+                                    <button type="submit" class="btn-danger-pill btn-sm">Request Revision</button>
+                                </form>
+                            </div>
+                        {% endif %}
+
+                        {% if is_client && m.status == "approved" %}
+                            <div class="milestone-actions-box">
+                                <form method="POST" action="/contracts/{{ contract_id }}/milestones/{{ m.id }}/payment-proof" enctype="multipart/form-data" style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
+                                    <label style="font-size: 13px; font-weight: 600;">
+                                        {% if m.has_payment_proof %}Perbarui Bukti Transfer P2P:{% else %}Unggah Bukti Transfer P2P (JPG/PNG/PDF):{% endif %}
+                                    </label>
+                                    <input type="file" name="payment_proof" required class="form-control" style="width: auto; padding: 6px 10px;">
+                                    <button type="submit" class="btn-black-pill btn-sm">Unggah Bukti Bayar</button>
+                                </form>
+                            </div>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Daftar Kontrak — KerjaBebas{% endblock %}
+
+{% block content %}
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Contracts</h1>
+            <p class="page-subtitle">Daftar kontrak kerja aktif dan selesai Anda.</p>
+        </div>
+    </div>
+
+    {% if contracts.is_empty() %}
+        <div class="surface-card" style="text-align: center; padding: 48px 24px;">
+            <p style="font-size: 16px; font-weight: 600; margin: 0 0 8px 0;">Belum ada kontrak</p>
+            <p class="muted" style="margin: 0 0 18px 0;">Kontrak akan otomatis dibuat ketika Client menerima proposal di halaman lowongan.</p>
+            <a href="/jobs" class="btn-black-pill">Jelajahi Job Board</a>
+        </div>
+    {% else %}
+        <div class="surface-card" style="padding: 0;">
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Proyek</th>
+                            <th>Client</th>
+                            <th>Freelancer</th>
+                            <th>Nilai Kontrak</th>
+                            <th>Milestone</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in contracts %}
+                            <tr>
+                                <td class="mono muted">#{{ c.id }}</td>
+                                <td style="font-weight: 600;">
+                                    <a href="/contracts/{{ c.id }}">{{ c.job_title }}</a>
+                                </td>
+                                <td><a href="/u/{{ c.client_username }}">u/{{ c.client_username }}</a></td>
+                                <td><a href="/u/{{ c.freelancer_username }}">u/{{ c.freelancer_username }}</a></td>
+                                <td style="font-weight: 600; white-space: nowrap;">Rp {{ c.amount_formatted }}</td>
+                                <td class="mono">{{ c.milestones_count }}</td>
+                                <td><span class="status-pill status-{{ c.status }}">{{ c.status }}</span></td>
+                                <td style="white-space: nowrap;">
+                                    <a href="/contracts/{{ c.id }}" class="btn-black-pill btn-sm">Workspace</a>
+                                    <a href="/contracts/{{ c.id }}/invoice" class="btn-outline-pill btn-sm">Invoice</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
