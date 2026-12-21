@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}KerjaBebas — Clean Freelance Marketplace{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="topbar-inner">
+            <a href="/" class="brand-link">
+                <span class="brand-mark">K</span>
+                <span>KerjaBebas</span>
+            </a>
+
+            <nav class="topbar-nav" aria-label="Navigasi Utama">
+                <a href="/jobs" class="nav-link {% if active_nav == "jobs" %}is-active{% endif %}">Job Board</a>
+                <a href="#messages" class="nav-link is-muted" title="Segera hadir di Phase 5" aria-disabled="true">Messages</a>
+                {% if let Some(u) = user %}
+                    <a href="/contracts" class="nav-link {% if active_nav == "contracts" %}is-active{% endif %}">Contracts</a>
+                    {% if u.is_client_or_admin %}
+                        <a href="/jobs/create" class="nav-link {% if active_nav == "post_job" %}is-active{% endif %}">Post Job</a>
+                    {% endif %}
+                {% else %}
+                    <a href="/login" class="nav-link">Contracts</a>
+                {% endif %}
+            </nav>
+
+            <div class="topbar-user">
+                {% if let Some(u) = user %}
+                    {% if u.is_freelancer %}
+                        <span class="quota-chip" title="Sisa kuota lamaran harian">
+                            Kuota: <strong class="mono">{{ u.daily_quota_remaining }}/5</strong>
+                        </span>
+                    {% else %}
+                        <span class="quota-chip">
+                            Karma: <strong class="mono">{{ u.karma_score }}</strong>
+                        </span>
+                    {% endif %}
+
+                    <a href="/u/{{ u.username }}" class="user-pill">
+                        <span>u/{{ u.username }}</span>
+                    </a>
+
+                    <form method="POST" action="/logout" class="inline-form">
+                        <button type="submit" class="header-btn-outline">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="/login" class="header-btn-outline">Login</a>
+                    <a href="/register" class="header-btn-primary">Daftar</a>
+                {% endif %}
+            </div>
+        </div>
+
+        {% block subnav %}{% endblock %}
+    </header>
+
+    <main class="container">
+        {% if let Some(u) = user %}
+            {% if !u.is_verified %}
+                <div class="notice notice-warn">
+                    Email Anda (<span class="mono">{{ u.email }}</span>) belum terverifikasi.
+                    <form method="POST" action="/email/verification-notification" class="inline-form">
+                        <button type="submit" class="btn-outline-pill btn-sm" style="margin-left: 8px;">Verifikasi Email</button>
+                    </form>
+                </div>
+            {% endif %}
+        {% endif %}
+
+        {% if let Some(status) = flash_status %}
+            <div class="notice notice-success">{{ status }}</div>
+        {% endif %}
+
+        {% if let Some(err) = flash_error %}
+            <div class="notice notice-error">{{ err }}</div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+
+        <footer class="site-footer">
+            <span>KerjaBebas &mdash; 100% Gratis, 0% Komisi, 0% Langganan.</span>
+            <span class="mono">Rust / Axum</span>
+        </footer>
+    </main>
+</body>
+</html>

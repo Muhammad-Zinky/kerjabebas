@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}u/{{ profile.username }} — KerjaBebas{% endblock %}
+
+{% block content %}
+    <div class="container-narrow">
+        <div class="page-header">
+            <div>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                    <span class="status-pill">{{ profile.role }}</span>
+                    <span class="status-pill {% if is_verified %}status-verified{% endif %}">
+                        {% if is_verified %}Terverifikasi{% else %}Belum Terverifikasi{% endif %}
+                    </span>
+                </div>
+                <h1 class="page-title">{{ profile.name }}</h1>
+                <p class="page-subtitle mono">u/{{ profile.username }}</p>
+            </div>
+
+            {% if is_own_profile %}
+                <a href="/profile/edit" class="btn-black-pill">Edit Profil</a>
+            {% endif %}
+        </div>
+
+        <div class="surface-card">
+            <div class="meta-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+                <div class="meta-box">
+                    <div class="meta-box-label">Karma Score</div>
+                    <div class="meta-box-value mono">{{ profile.karma_score }}</div>
+                </div>
+                {% if is_freelancer %}
+                    <div class="meta-box">
+                        <div class="meta-box-label">Kuota Lamar Harian</div>
+                        <div class="meta-box-value mono">{{ profile.daily_quota_remaining }} / 5</div>
+                    </div>
+                {% endif %}
+                <div class="meta-box">
+                    <div class="meta-box-label">Bergabung</div>
+                    <div class="meta-box-value mono">{{ joined_date }}</div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <h2 class="section-heading">Bio</h2>
+                {% if let Some(bio) = profile.bio %}
+                    <div class="prose" style="white-space: pre-line;">{{ bio }}</div>
+                {% else %}
+                    <p class="muted" style="margin: 0;">Belum ada bio.</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <h2 class="section-heading">Portfolio Links</h2>
+                {% if links.is_empty() %}
+                    <p class="muted" style="margin: 0;">Belum ada tautan portfolio.</p>
+                {% else %}
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                        {% for (label, url) in links %}
+                            <a href="{{ url }}" target="_blank" rel="noopener noreferrer" class="btn-outline-pill btn-sm">
+                                <span style="text-transform: capitalize;">{{ label }}</span> &nearr;
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="surface-card">
+            <h2 class="section-heading">Riwayat Kontrak Selesai</h2>
+            {% if completed_contracts.is_empty() %}
+                <p class="muted" style="margin: 0;">Belum ada kontrak selesai.</p>
+            {% else %}
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Pekerjaan</th>
+                                <th>Partner</th>
+                                <th>Nilai</th>
+                                <th>Selesai</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in completed_contracts %}
+                                <tr>
+                                    <td class="mono muted">#{{ c.id }}</td>
+                                    <td style="font-weight: 600;">{{ c.job_title }}</td>
+                                    <td><a href="/u/{{ c.partner_username }}">u/{{ c.partner_username }}</a></td>
+                                    <td style="font-weight: 600;">Rp {{ c.amount_formatted }}</td>
+                                    <td class="mono muted">{{ c.completed_date }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
