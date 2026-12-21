@@ -98,6 +98,31 @@ pub struct Milestone {
     pub updated_at: String,
 }
 
+#[derive(Debug, Clone, FromRow, Serialize, Deserialize)]
+pub struct Message {
+    pub id: i64,
+    pub proposal_id: Option<i64>,
+    pub contract_id: Option<i64>,
+    pub sender_id: i64,
+    pub body: String,
+    pub attachment_path: Option<String>,
+    pub read_at: Option<String>,
+    pub created_at: String,
+    pub updated_at: String,
+}
+
+#[derive(Debug, Clone, FromRow, Serialize, Deserialize)]
+pub struct Review {
+    pub id: i64,
+    pub contract_id: i64,
+    pub reviewer_id: i64,
+    pub reviewee_id: i64,
+    pub sentiment: String,
+    pub comment: String,
+    pub created_at: String,
+    pub updated_at: String,
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct PortfolioLinks {
     pub github: Option<String>,
