@@ -1,4 +1,6 @@
-use kerjabebas::{build_router, init_db, state::AppState};
+use kerjabebas::{
+    build_router, duration_until_next_midnight, init_db, reset_daily_quotas, state::AppState,
+};
 use std::net::SocketAddr;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
@@ -32,9 +34,23 @@ async fn main() {
         .await
         .expect("failed to initialize SQLite database");
 
-    let state = AppState::new(pool);
+    let state = AppState::new(pool.clone());
     std::fs::create_dir_all(state.storage_dir.join("deliverables")).ok();
     std::fs::create_dir_all(state.storage_dir.join("payment-proofs")).ok();
+    std::fs::create_dir_all(state.storage_dir.join("chat-attachments")).ok();
+
+    // Background Tokio loop: reset daily freelancer proposal quota at 00:00 local time
+    tokio::spawn(async move {
+        loop {
+            let sleep_for = duration_until_next_midnight(chrono::Local::now());
+            tracing::debug!("Next daily quota reset scheduled in {:?}", sleep_for);
+            tokio::time::sleep(sleep_for).await;
+            match reset_daily_quotas(&pool).await {
+                Ok(affected) => tracing::info!("Daily quota reset complete for {affected} freelancers"),
+                Err(err) => tracing::error!("Daily quota reset failed: {err}"),
+            }
+        }
+    });
 
     let app = build_router(state).await;
 

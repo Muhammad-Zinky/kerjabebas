@@ -34,6 +34,30 @@ pub async fn init_db(database_url: &str) -> Result<SqlitePool, sqlx::Error> {
     Ok(pool)
 }
 
+pub async fn reset_daily_quotas(pool: &SqlitePool) -> Result<u64, sqlx::Error> {
+    let res = sqlx::query(
+        "UPDATE users SET daily_quota_remaining = 5, updated_at = datetime('now') WHERE role = 'freelancer'",
+    )
+    .execute(pool)
+    .await?;
+    Ok(res.rows_affected())
+}
+
+pub fn duration_until_next_midnight(now: chrono::DateTime<chrono::Local>) -> std::time::Duration {
+    use chrono::{Duration, Local, NaiveTime, TimeZone};
+
+    let next_date = now.date_naive() + Duration::days(1);
+    let next_midnight_naive = next_date.and_time(NaiveTime::MIN);
+    let next_midnight = Local
+        .from_local_datetime(&next_midnight_naive)
+        .earliest()
+        .unwrap_or_else(|| now + Duration::hours(24));
+
+    (next_midnight - now)
+        .to_std()
+        .unwrap_or_else(|_| std::time::Duration::from_secs(60))
+}
+
 pub async fn build_router(state: AppState) -> Router {
     let session_store = SqliteStore::new(state.pool.clone());
     session_store
@@ -97,6 +121,14 @@ pub async fn build_router(state: AppState) -> Router {
             post(handlers::milestones::upload_payment_proof)
                 .get(handlers::milestones::view_payment_proof),
         )
+        // Real-time Chat & Reviews (Phase 5)
+        .route("/contracts/{id}/ws", get(handlers::chat::ws_handler))
+        .route("/contracts/{id}/messages", post(handlers::chat::send_message))
+        .route(
+            "/contracts/{contract_id}/messages/{message_id}/attachment",
+            get(handlers::chat::view_attachment),
+        )
+        .route("/contracts/{id}/reviews", post(handlers::reviews::store))
         // Static assets (CSS)
         .nest_service("/css", ServeDir::new("static/css"))
         .layer(DefaultBodyLimit::max(12 * 1024 * 1024))
