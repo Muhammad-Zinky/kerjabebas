@@ -37,23 +37,22 @@
 - `Cargo.toml` — dependencies + 2 binaries (`kerjabebas` & `seed`)
 - `migrations/0001_init.sql` — tables: `users` (incl. `google_id`, nullable `password`), `jobs`, `tags`, `job_tag`, `proposals`, `contracts`, `milestones`, `messages`, `reviews`
 - `src/auth/` — session auth, Argon2, email verification, Google OAuth 2.0
-- `src/handlers/` — `jobs.rs`, `proposals.rs`, `contracts.rs`, `milestones.rs`, `profile.rs` (plus `chat.rs` & `reviews.rs` in Phase 5)
+- `src/handlers/` — `jobs.rs`, `proposals.rs`, `contracts.rs`, `milestones.rs`, `profile.rs`, `chat.rs`, `reviews.rs`
 - `src/policies.rs` — authorization guards (return `403 Forbidden` when unauthorized)
 - `src/bin/seed.rs` — demo account seeder (`client1@kerjabebas.test`, `freelancer1@kerjabebas.test`, etc., password: `password`)
 - `templates/` & `static/css/app.css` — 13 Askama templates + Vanilla CSS
-- `tests/phase4_flow.rs` — automated integration tests (`cargo test`)
+- `tests/` — `phase4_flow.rs` & `phase5_flow.rs` automated integration tests (`cargo test`)
 
 ---
 
 ## 5. Implementation Status & Roadmap
-- **Phase 1–4 + Google OAuth (DONE & Passing `cargo test`):**
+- **Phase 1–5 + Google OAuth (DONE & Passing `cargo test`):**
   - Job board with keyword/tag/type/budget-range filters
   - Proposal submission with `daily_quota_remaining`
   - Atomic DB transaction for Accept Proposal -> create `Contract`, set job to `in_progress`, redirect to `/contracts/{id}`
   - Policy-protected Contract Workspace (`/contracts/{id}`)
   - Full Milestone management (create, start, upload deliverable URL/file, approve/request revision, upload & view P2P payment proof)
   - Print-ready P2P Invoice (`/contracts/{id}/invoice`)
-- **Phase 5 (NEXT):**
-  - Real-time chat via **native Axum WebSocket + `tokio::sync::broadcast`**
-  - Post-contract Reviews (unlocked only when contract status is `completed`) + automatic `karma_score` update
+  - Real-time chat via **native Axum WebSocket + `tokio::sync::broadcast`** + multipart file attachments (max 10MB)
+  - Post-contract Reviews (unlocked only when contract status is `completed`, duplicate-protected) + atomic `karma_score` update
   - Background Tokio task to reset `daily_quota_remaining` daily at `00:00`
