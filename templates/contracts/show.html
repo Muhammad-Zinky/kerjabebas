@@ -205,5 +205,223 @@
                 {% endfor %}
             </div>
         {% endif %}
+
+        {# =========================
+           Real-Time Chat (Phase 5)
+           ========================= #}
+        <div id="chat" class="surface-card chat-panel" style="margin-top: 24px;">
+            <div class="chat-header-row">
+                <h2 class="section-heading" style="margin: 0;">Diskusi Kontrak (Real-Time Chat)</h2>
+                <span id="ws-status" class="ws-status">
+                    <span class="ws-dot"></span>
+                    <span id="ws-status-text">Menghubungkan...</span>
+                </span>
+            </div>
+
+            <div id="chat-messages" class="chat-messages">
+                {% if messages.is_empty() %}
+                    <p id="chat-empty" class="muted" style="margin: auto; font-size: 13px;">Belum ada pesan. Mulai diskusi di bawah.</p>
+                {% else %}
+                    {% for msg in messages %}
+                        <div class="chat-bubble {% if msg.is_mine %}is-mine{% endif %}">
+                            <div class="chat-bubble-meta">
+                                <strong>u/{{ msg.sender_username }}</strong>
+                                <span class="mono">{{ msg.created_at }}</span>
+                            </div>
+                            <div class="chat-bubble-body">{{ msg.body }}</div>
+                            {% if let Some(att) = msg.attachment_url %}
+                                <a href="{{ att }}" target="_blank" class="chat-attachment-link">Lihat Lampiran &nearr;</a>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <form id="chat-form" method="POST" action="/contracts/{{ contract_id }}/messages" enctype="multipart/form-data" class="chat-form">
+                <textarea id="chat-body" name="body" rows="2" class="form-control" style="min-height: 64px;" placeholder="Tulis pesan... (Enter untuk kirim, Shift+Enter untuk baris baru)"></textarea>
+                <div class="chat-form-row">
+                    <input type="file" id="chat-attachment" name="attachment" class="form-control" style="width: auto; flex: 1; padding: 7px 10px;">
+                    <button type="submit" class="btn-black-pill">Kirim Pesan</button>
+                </div>
+                <span class="form-hint">Mendukung lampiran maks. 10MB (JPG, PNG, WEBP, PDF, ZIP, TXT, MD, Office).</span>
+            </form>
+        </div>
+
+        {# =========================
+           Post-Contract Reviews & Karma
+           ========================= #}
+        <div id="reviews" class="surface-card">
+            <h2 class="section-heading">Review &amp; Reputasi (Karma)</h2>
+
+            {% if !reviews.is_empty() %}
+                <div class="review-list">
+                    {% for r in reviews %}
+                        <div class="review-item">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
+                                <div>
+                                    <strong>u/{{ r.reviewer_username }}</strong>
+                                    <span class="muted" style="font-size: 12px;">untuk u/{{ r.reviewee_username }}</span>
+                                </div>
+                                <span class="status-pill status-{{ r.sentiment }}">{{ r.sentiment }}</span>
+                            </div>
+                            <p style="margin: 0; font-size: 13px;">{{ r.comment }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if !is_completed %}
+                <p class="muted" style="margin: 0;">Review baru dapat diisi setelah Client menandai kontrak ini selesai (<strong>completed</strong>).</p>
+            {% else if can_review %}
+                <form id="review-form" method="POST" action="/contracts/{{ contract_id }}/reviews" class="form-stack">
+                    <div class="form-field">
+                        <label for="sentiment" class="form-label">Penilaian (Mempengaruhi Karma Score)</label>
+                        <select id="sentiment" name="sentiment" class="form-control" required>
+                            <option value="positive">Positive (+1 Karma)</option>
+                            <option value="neutral">Neutral (0 Karma)</option>
+                            <option value="negative">Negative (-1 Karma)</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="comment" class="form-label">Komentar Review</label>
+                        <textarea id="comment" name="comment" rows="3" class="form-control" required minlength="5" placeholder="Bagikan pengalaman kerja sama Anda... (Enter untuk kirim, Shift+Enter untuk baris baru)"></textarea>
+                    </div>
+                    <div>
+                        <button type="submit" class="btn-black-pill">Kirim Review</button>
+                    </div>
+                </form>
+            {% else if has_reviewed %}
+                <p class="muted" style="margin: 0;">Anda sudah memberikan review untuk kontrak ini.</p>
+            {% endif %}
+        </div>
     </div>
+
+    <script>
+        (function () {
+            const box = document.getElementById('chat-messages');
+            const form = document.getElementById('chat-form');
+            const bodyInput = document.getElementById('chat-body');
+            const fileInput = document.getElementById('chat-attachment');
+            const statusEl = document.getElementById('ws-status');
+            const statusText = document.getElementById('ws-status-text');
+            const reviewForm = document.getElementById('review-form');
+            const reviewComment = document.getElementById('comment');
+
+            function bindEnterSubmit(textarea, targetForm) {
+                if (!textarea || !targetForm) return;
+                textarea.addEventListener('keydown', function (ev) {
+                    if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) {
+                        ev.preventDefault();
+                        if (typeof targetForm.requestSubmit === 'function') {
+                            targetForm.requestSubmit();
+                        } else {
+                            targetForm.submit();
+                        }
+                    }
+                });
+            }
+
+            bindEnterSubmit(bodyInput, form);
+            bindEnterSubmit(reviewComment, reviewForm);
+
+            if (!box || !form) return;
+
+            const currentUsername = "{% if let Some(u) = user %}{{ u.username }}{% endif %}";
+            box.scrollTop = box.scrollHeight;
+
+            const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = proto + '//' + location.host + '/contracts/{{ contract_id }}/ws';
+            let socket = null;
+
+            function appendMessage(msg) {
+                const empty = document.getElementById('chat-empty');
+                if (empty) empty.remove();
+
+                const bubble = document.createElement('div');
+                bubble.className = 'chat-bubble' + (msg.sender_username === currentUsername ? ' is-mine' : '');
+
+                const meta = document.createElement('div');
+                meta.className = 'chat-bubble-meta';
+                const author = document.createElement('strong');
+                author.textContent = 'u/' + msg.sender_username;
+                const time = document.createElement('span');
+                time.className = 'mono';
+                time.textContent = msg.created_at;
+                meta.appendChild(author);
+                meta.appendChild(time);
+
+                const body = document.createElement('div');
+                body.className = 'chat-bubble-body';
+                body.textContent = msg.body;
+
+                bubble.appendChild(meta);
+                bubble.appendChild(body);
+
+                if (msg.attachment_url) {
+                    const link = document.createElement('a');
+                    link.href = msg.attachment_url;
+                    link.target = '_blank';
+                    link.className = 'chat-attachment-link';
+                    link.textContent = 'Lihat Lampiran ↗';
+                    bubble.appendChild(link);
+                }
+
+                box.appendChild(bubble);
+                box.scrollTop = box.scrollHeight;
+            }
+
+            function connectWs() {
+                try {
+                    socket = new WebSocket(wsUrl);
+                    socket.onopen = function () {
+                        statusEl.classList.add('is-connected');
+                        statusText.textContent = 'Live';
+                    };
+                    socket.onmessage = function (ev) {
+                        try {
+                            appendMessage(JSON.parse(ev.data));
+                        } catch (_) {}
+                    };
+                    socket.onclose = function () {
+                        statusEl.classList.remove('is-connected');
+                        statusText.textContent = 'Terputus';
+                    };
+                } catch (_) {
+                    statusText.textContent = 'Mode HTTP';
+                }
+            }
+
+            connectWs();
+
+            form.addEventListener('submit', async function (ev) {
+                const hasFile = fileInput && fileInput.files && fileInput.files.length > 0;
+                const text = bodyInput.value.trim();
+
+                if (!hasFile && socket && socket.readyState === WebSocket.OPEN) {
+                    ev.preventDefault();
+                    if (!text) return;
+                    socket.send(JSON.stringify({ body: text }));
+                    bodyInput.value = '';
+                    return;
+                }
+
+                if (window.fetch) {
+                    ev.preventDefault();
+                    const fd = new FormData(form);
+                    const res = await fetch(form.action, {
+                        method: 'POST',
+                        headers: { 'Accept': 'application/json' },
+                        body: fd
+                    });
+                    if (res.ok) {
+                        bodyInput.value = '';
+                        if (fileInput) fileInput.value = '';
+                        if (!socket || socket.readyState !== WebSocket.OPEN) {
+                            appendMessage(await res.json());
+                        }
+                    }
+                }
+            });
+        })();
+    </script>
 {% endblock %}
