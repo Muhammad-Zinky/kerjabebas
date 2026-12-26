@@ -3,46 +3,50 @@
 {% block title %}Daftar — KerjaBebas{% endblock %}
 
 {% block content %}
-    <div class="auth-card">
-        <h1 class="page-title" style="margin-bottom: 6px;">Daftar Akun Baru</h1>
-        <p class="page-subtitle" style="margin-bottom: 22px;">Bergabung gratis tanpa biaya komisi atau langganan.</p>
+    <div class="orbit-hero" style="padding-bottom: 10px;">
+        <span class="orbit-eyebrow-pill">100% Gratis &middot; Tanpa Langganan</span>
+        <h1 class="orbit-hero-title" style="font-size: 34px;">Buat Akun KerjaBebas</h1>
+    </div>
 
+    <div class="auth-card">
         <form method="POST" action="/register" class="form-stack">
             <div class="form-field">
                 <label for="name" class="form-label">Nama Lengkap</label>
-                <input type="text" id="name" name="name" class="form-control" value="{{ old_name }}" required autofocus>
+                <input type="text" id="name" name="name" class="form-control" value="{{ old_name }}" required autofocus placeholder="Nama lengkap Anda">
             </div>
 
             <div class="form-field">
                 <label for="username" class="form-label">Username</label>
-                <input type="text" id="username" name="username" class="form-control" value="{{ old_username }}" required placeholder="mis: budi_dev">
-                <span class="form-hint">Huruf kecil, angka, underscore/strip (tanpa spasi).</span>
+                <input type="text" id="username" name="username" class="form-control mono" value="{{ old_username }}" required placeholder="budi_dev">
+                <span class="form-hint">3–32 karakter: huruf kecil, angka, underscore, atau strip.</span>
             </div>
 
             <div class="form-field">
-                <label for="email" class="form-label">Email</label>
-                <input type="email" id="email" name="email" class="form-control" value="{{ old_email }}" required>
+                <label for="email" class="form-label">Alamat Email</label>
+                <input type="email" id="email" name="email" class="form-control" value="{{ old_email }}" required placeholder="nama@email.com">
             </div>
 
             <div class="form-field">
-                <label for="role" class="form-label">Peran</label>
+                <label for="role" class="form-label">Daftar Sebagai</label>
                 <select id="role" name="role" class="form-control" required>
-                    <option value="freelancer" {% if old_role == "freelancer" %}selected{% endif %}>Freelancer (melamar pekerjaan)</option>
-                    <option value="client" {% if old_role == "client" %}selected{% endif %}>Client (memasang lowongan)</option>
+                    <option value="freelancer" {% if old_role == "freelancer" %}selected{% endif %}>Freelancer — Cari &amp; lamar proyek</option>
+                    <option value="client" {% if old_role == "client" %}selected{% endif %}>Client — Pasang lowongan proyek</option>
                 </select>
             </div>
 
-            <div class="form-field">
-                <label for="password" class="form-label">Password</label>
-                <input type="password" id="password" name="password" class="form-control" required>
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" name="password" class="form-control" required placeholder="Min. 8 karakter">
+                </div>
+
+                <div class="form-field">
+                    <label for="password_confirmation" class="form-label">Ulangi Password</label>
+                    <input type="password" id="password_confirmation" name="password_confirmation" class="form-control" required placeholder="Ketik ulang">
+                </div>
             </div>
 
-            <div class="form-field">
-                <label for="password_confirmation" class="form-label">Ulangi Password</label>
-                <input type="password" id="password_confirmation" name="password_confirmation" class="form-control" required>
-            </div>
-
-            <div class="form-actions" style="margin-top: 8px;">
+            <div class="form-actions" style="margin-top: 6px;">
                 <button type="submit" class="btn-black-pill" style="width: 100%;">Daftar Gratis</button>
             </div>
         </form>
@@ -57,7 +61,7 @@
                     <path fill="#FBBC05" d="M12 21.5c2.5 0 4.6-.8 6.1-2.2l-2.9-2.4c-.8.5-1.8.9-3.2.9-2.5 0-4.6-1.7-5.3-4l-3.2 2.5c1.5 3 4.7 5.2 8.5 5.2z"/>
                     <path fill="#4285F4" d="M21.1 12.2c0-.6-.1-1.1-.2-2H12v3.9h5.4c-.3 1.2-1 2.2-2.2 2.8l2.9 2.4c1.7-1.6 3-3.9 3-7.1z"/>
                 </svg>
-                <span>Sebagai Freelancer</span>
+                <span>Freelancer</span>
             </a>
             <a href="/auth/google/redirect?role=client" class="btn-google-pill">
                 <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
@@ -66,13 +70,13 @@
                     <path fill="#FBBC05" d="M12 21.5c2.5 0 4.6-.8 6.1-2.2l-2.9-2.4c-.8.5-1.8.9-3.2.9-2.5 0-4.6-1.7-5.3-4l-3.2 2.5c1.5 3 4.7 5.2 8.5 5.2z"/>
                     <path fill="#4285F4" d="M21.1 12.2c0-.6-.1-1.1-.2-2H12v3.9h5.4c-.3 1.2-1 2.2-2.2 2.8l2.9 2.4c1.7-1.6 3-3.9 3-7.1z"/>
                 </svg>
-                <span>Sebagai Client</span>
+                <span>Client</span>
             </a>
         </div>
 
-        <div style="text-align: center; font-size: 13px; color: var(--text-secondary); margin-top: 16px;">
+        <div style="text-align: center; font-size: 13px; color: var(--text-secondary); margin-top: 20px;">
             Sudah punya akun?
-            <a href="/login" style="font-weight: 600; color: var(--text-primary);">Login</a>
+            <a href="/login" style="font-weight: 700; color: var(--text-primary);">Login</a>
         </div>
     </div>
 {% endblock %}
