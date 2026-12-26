@@ -3,54 +3,174 @@
 {% block title %}Workspace Kontrak #{{ contract_id }} — KerjaBebas{% endblock %}
 
 {% block content %}
-    <div class="container-narrow">
-        <div style="margin-bottom: 16px;">
-            <a href="/contracts" class="muted" style="font-size: 13px;">&larr; Kembali ke Daftar Kontrak</a>
+    <a href="/contracts" class="back-link">&larr; Kembali ke Daftar Kontrak</a>
+
+    {# Centered Orbit Hero Header #}
+    <section class="orbit-hero" style="padding-top: 4px;">
+        <span class="orbit-eyebrow-pill">
+            <span class="mono" style="font-weight: 700;">KONTRAK #{{ contract_id }}</span>
+            <span>&middot;</span>
+            <span class="status-pill status-{{ contract_status }}" style="padding: 2px 9px;">{{ contract_status }}</span>
+        </span>
+        <h1 class="orbit-hero-title">{{ job_title }}</h1>
+        <div class="orbit-metrics">
+            <span>2 pihak terkait</span>
+            <span class="slash">/</span>
+            <span><strong>{{ milestones.len() }}</strong> milestone terdaftar</span>
+            <span class="slash">/</span>
+            <span>Nilai <strong class="mono">Rp {{ agreed_amount_fmt }}</strong></span>
         </div>
 
-        <div class="page-header">
-            <div>
-                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
-                    <span class="mono muted" style="font-size: 13px;">KONTRAK #{{ contract_id }}</span>
-                    <span class="status-pill status-{{ contract_status }}">{{ contract_status }}</span>
-                </div>
-                <h1 class="page-title">{{ job_title }}</h1>
-            </div>
-
-            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                <a href="/contracts/{{ contract_id }}/invoice" class="btn-outline-pill">Lihat Invoice</a>
-                {% if is_client && is_active %}
-                    <form method="POST" action="/contracts/{{ contract_id }}/complete" class="inline-form" onsubmit="return confirm('Tandai kontrak ini sebagai selesai?');">
-                        <button type="submit" class="btn-black-pill">Selesaikan Kontrak</button>
-                    </form>
-                {% endif %}
-            </div>
+        <div style="display: inline-flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 18px;">
+            <a href="#chat" class="btn-outline-pill">Buka Diskusi Chat</a>
+            <a href="/contracts/{{ contract_id }}/invoice" class="btn-outline-pill">Lihat Invoice P2P</a>
+            {% if is_client && is_active %}
+                <form method="POST" action="/contracts/{{ contract_id }}/complete" class="inline-form" onsubmit="return confirm('Tandai kontrak ini sebagai selesai?');">
+                    <button type="submit" class="btn-black-pill">Selesaikan Kontrak</button>
+                </form>
+            {% endif %}
         </div>
+    </section>
 
+    {# =========================================================
+       Orbit 3-Card Bento Grid:
+       1. Info Kontrak & Pihak + Black Round Chat Icon
+       2. Jadwal Milestone + Pastel Icon Badges
+       3. Task Progress % + Segmented #7C5CFF/#60A5FA Bar + Remaining
+       ========================================================= #}
+    <section class="orbit-bento-3">
+        {# Card 1: Parties & Financial Summary #}
         <div class="surface-card">
-            <div class="meta-grid">
-                <div class="meta-box">
-                    <div class="meta-box-label">Client</div>
-                    <div class="meta-box-value"><a href="/u/{{ client_username }}">u/{{ client_username }}</a></div>
+            <div class="orbit-card-head">
+                <div>
+                    <h2 class="orbit-card-title">u/{{ freelancer_username }}</h2>
+                    <p class="orbit-card-role">Freelancer &middot; Partner Proyek</p>
                 </div>
-                <div class="meta-box">
-                    <div class="meta-box-label">Freelancer</div>
-                    <div class="meta-box-value"><a href="/u/{{ freelancer_username }}">u/{{ freelancer_username }}</a></div>
+                <a href="#chat" class="black-circle-action" title="Kirim pesan real-time" aria-label="Buka Chat">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                    </svg>
+                </a>
+            </div>
+
+            <div class="orbit-focus-status">
+                <span class="orbit-focus-dot"></span>
+                <span style="text-transform: capitalize;">Status kontrak: {{ contract_status }}</span>
+            </div>
+
+            <div class="orbit-info-list">
+                <div class="orbit-info-row">
+                    <span>Client</span>
+                    <a href="/u/{{ client_username }}" class="mono"><strong>u/{{ client_username }}</strong></a>
                 </div>
-                <div class="meta-box">
-                    <div class="meta-box-label">Nilai Disepakati</div>
-                    <div class="meta-box-value">Rp {{ agreed_amount_fmt }}</div>
+                <div class="orbit-info-row">
+                    <span>Freelancer</span>
+                    <a href="/u/{{ freelancer_username }}" class="mono"><strong>u/{{ freelancer_username }}</strong></a>
                 </div>
-                <div class="meta-box">
-                    <div class="meta-box-label">Disetujui / Dibayar</div>
-                    <div class="meta-box-value">
-                        Rp {{ approved_amount_fmt }}
-                        <span class="muted" style="font-size: 12px; font-weight: 500;">(Lunas: Rp {{ paid_amount_fmt }})</span>
-                    </div>
+                <div class="orbit-info-row">
+                    <span>Nilai Disepakati</span>
+                    <strong class="mono">Rp {{ agreed_amount_fmt }}</strong>
+                </div>
+                <div class="orbit-info-row">
+                    <span>Milestone Disetujui</span>
+                    <strong class="mono">Rp {{ approved_amount_fmt }}</strong>
+                </div>
+                <div class="orbit-info-row">
+                    <span>Terbayar (P2P)</span>
+                    <strong class="mono" style="color: #065F46;">Rp {{ paid_amount_fmt }}</strong>
                 </div>
             </div>
         </div>
 
+        {# Card 2: Milestone Schedule with Pastel Badges #}
+        <div class="surface-card">
+            <div class="orbit-card-head">
+                <h2 class="orbit-card-title">Milestone Schedule</h2>
+                <span class="muted" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                </span>
+            </div>
+
+            {% if milestones.is_empty() %}
+                <p class="muted" style="margin: auto 0; font-size: 13px;">Belum ada jadwal milestone yang ditambahkan.</p>
+            {% else %}
+                <div class="orbit-schedule-list">
+                    {% for m in milestones %}
+                        <a href="#milestone-{{ m.id }}" class="orbit-schedule-row" style="text-decoration: none;">
+                            <span class="orbit-schedule-date mono">
+                                {% if let Some(dd) = m.due_date %}{{ dd }}{% else %}Tahap {{ m.index }}{% endif %}
+                            </span>
+                            <span class="orbit-pastel-badge">#{{ m.index }}</span>
+                            <div class="orbit-schedule-main">
+                                <div class="orbit-schedule-name">{{ m.title }}</div>
+                            </div>
+                            <span class="orbit-schedule-amt mono">Rp {{ m.amount_formatted }}</span>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        {# Card 3: Task Progress + Segmented Purple/Blue Pill Bar + Remaining List #}
+        <div class="surface-card">
+            <div class="orbit-card-head">
+                <h2 class="orbit-card-title">Milestone Progress</h2>
+                <span class="muted" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                    </svg>
+                </span>
+            </div>
+
+            <div class="progress-top">
+                <span id="ms-progress-pct" class="progress-pct">{% if is_completed %}100%{% else %}0%{% endif %}</span>
+                <span id="ms-progress-count" class="progress-count">{{ milestones.len() }} tahap</span>
+            </div>
+
+            {% if milestones.is_empty() %}
+                <div class="progress-segments">
+                    <span class="progress-seg"></span>
+                    <span class="progress-seg"></span>
+                    <span class="progress-seg"></span>
+                    <span class="progress-seg"></span>
+                    <span class="progress-seg"></span>
+                    <span class="progress-seg"></span>
+                </div>
+                <p class="form-hint" style="margin: 0;">Tambahkan milestone pertama untuk melacak progres proyek.</p>
+            {% else %}
+                <div class="progress-segments" id="ms-segments">
+                    {% for m in milestones %}
+                        <span
+                            class="progress-seg {% if m.status == "approved" %}is-approved{% else if m.status == "in_review" %}is-review{% else if m.status == "in_progress" %}is-progress{% endif %}"
+                            data-ms-status="{{ m.status }}"
+                            title="Milestone #{{ m.index }}: {{ m.title }} ({{ m.status_label }})">
+                        </span>
+                    {% endfor %}
+                </div>
+
+                <h3 id="ms-remaining-heading" class="remaining-heading">Remaining</h3>
+                <div class="remaining-list">
+                    {% for m in milestones %}
+                        {% if m.status != "approved" %}
+                            <div class="remaining-item">
+                                <span class="remaining-radio"></span>
+                                <span>{{ m.title }}</span>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <div class="container-narrow" style="max-width: 100%;">
         {% if is_client && is_active %}
             <div class="surface-card">
                 <h2 class="section-heading">Tambah Milestone Baru</h2>
@@ -58,60 +178,64 @@
                     <div class="form-grid-2">
                         <div class="form-field">
                             <label for="title" class="form-label">Judul Milestone</label>
-                            <input type="text" id="title" name="title" class="form-control" required placeholder="Contoh: Desain Wireframe & Mockup">
+                            <input type="text" id="title" name="title" class="form-control" required placeholder="Contoh: Desain Wireframe &amp; Arsitektur API">
                         </div>
                         <div class="form-grid-2" style="gap: 12px;">
                             <div class="form-field">
                                 <label for="amount" class="form-label">Nominal (Rp)</label>
-                                <input type="number" id="amount" name="amount" class="form-control" min="1000" required placeholder="500000">
+                                <input type="number" id="amount" name="amount" class="form-control mono" min="1000" required placeholder="500000">
                             </div>
                             <div class="form-field">
                                 <label for="due_date" class="form-label">Tenggat (Opsional)</label>
-                                <input type="date" id="due_date" name="due_date" class="form-control">
+                                <input type="date" id="due_date" name="due_date" class="form-control mono">
                             </div>
                         </div>
                     </div>
 
                     <div class="form-field">
                         <label for="description" class="form-label">Deskripsi Deliverable (Opsional)</label>
-                        <textarea id="description" name="description" rows="2" class="form-control" style="min-height: 70px;" placeholder="Rincian hasil kerja yang diharapkan pada tahap ini..."></textarea>
+                        <textarea id="description" name="description" rows="2" class="form-control" style="min-height: 72px;" placeholder="Rincian hasil kerja yang diharapkan pada tahap ini..."></textarea>
                     </div>
 
                     <div class="form-actions">
                         <button type="submit" class="btn-black-pill">Tambah Milestone</button>
-                        <span class="form-hint">Total milestone saat ini: Rp {{ total_milestones_fmt }}</span>
+                        <span class="form-hint">Total alokasi milestone saat ini: <span class="mono">Rp {{ total_milestones_fmt }}</span></span>
                     </div>
                 </form>
             </div>
         {% endif %}
 
-        <div class="page-header" style="margin-top: 24px; margin-bottom: 14px;">
-            <h2 class="section-heading" style="margin: 0;">Daftar Milestone ({{ milestones.len() }})</h2>
+        {# Detailed Milestone Action Cards #}
+        <div class="section-header-row" style="margin-top: 26px; margin-bottom: 14px;">
+            <h2 class="section-heading" style="margin: 0;">Manajemen &amp; Deliverable Milestone</h2>
+            <span class="count-pill">{{ milestones.len() }} tahap</span>
         </div>
 
         {% if milestones.is_empty() %}
-            <div class="surface-card" style="text-align: center; padding: 36px 24px;">
-                <p class="muted" style="margin: 0;">Belum ada milestone. Client dapat menambahkan milestone di atas.</p>
+            <div class="surface-card" style="text-align: center; padding: 40px 24px;">
+                <p class="muted" style="margin: 0;">Belum ada milestone pada kontrak ini. Client dapat menambahkan milestone di atas.</p>
             </div>
         {% else %}
             <div class="milestone-list">
                 {% for m in milestones %}
-                    <article class="milestone-item">
+                    <article id="milestone-{{ m.id }}" class="milestone-item">
                         <div class="milestone-head">
                             <div>
-                                <span class="mono muted" style="font-size: 12px;">MILESTONE #{{ m.index }}</span>
+                                <span class="milestone-step-tag">MILESTONE #{{ m.index }}</span>
                                 <h3 class="milestone-title">{{ m.title }}</h3>
                             </div>
-                            <span class="status-pill status-{{ m.status }}">{{ m.status_label }}</span>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                {% if m.has_payment_proof %}
+                                    <span class="status-pill status-approved">Dibayar (P2P)</span>
+                                {% endif %}
+                                <span class="status-pill status-{{ m.status }}">{{ m.status_label }}</span>
+                            </div>
                         </div>
 
                         <div class="milestone-meta">
-                            <span>Nominal: <strong style="color: var(--text-primary);">Rp {{ m.amount_formatted }}</strong></span>
+                            <span>Nominal <strong class="mono" style="color: var(--text-primary);">Rp {{ m.amount_formatted }}</strong></span>
                             {% if let Some(dd) = m.due_date %}
-                                <span>Tenggat: <strong class="mono" style="color: var(--text-primary);">{{ dd }}</strong></span>
-                            {% endif %}
-                            {% if m.has_payment_proof %}
-                                <span class="status-pill status-approved">Dibayar (P2P)</span>
+                                <span>Tenggat <strong class="mono" style="color: var(--text-primary);">{{ dd }}</strong></span>
                             {% endif %}
                         </div>
 
@@ -120,10 +244,10 @@
                         {% endif %}
 
                         {% if let Some(durl) = m.deliverable_url %}
-                            <div class="notice" style="background-color: var(--bg-page); margin-bottom: 10px; padding: 10px 14px;">
+                            <div class="notice" style="margin-bottom: 10px; padding: 11px 14px;">
                                 <strong style="font-size: 13px;">Deliverable Terkirim:</strong>
                                 {% if m.deliverable_is_http %}
-                                    <a href="{{ durl }}" target="_blank" rel="noopener noreferrer" style="margin-left: 6px; text-decoration: underline;">
+                                    <a href="{{ durl }}" target="_blank" rel="noopener noreferrer" class="mono" style="margin-left: 6px; text-decoration: underline;">
                                         {{ durl }} &nearr;
                                     </a>
                                 {% else %}
@@ -135,7 +259,7 @@
                         {% endif %}
 
                         {% if m.has_payment_proof %}
-                            <div class="notice notice-success" style="margin-bottom: 10px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                            <div class="notice notice-success" style="margin-bottom: 10px; padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
                                 <span><strong>Bukti Transfer P2P Tersedia</strong> &mdash; Milestone telah ditandai dibayar oleh Client.</span>
                                 <a href="/contracts/{{ contract_id }}/milestones/{{ m.id }}/payment-proof" target="_blank" class="btn-outline-pill btn-sm">
                                     Lihat Bukti Transfer
@@ -145,16 +269,16 @@
 
                         {% if is_freelancer && is_active %}
                             {% if m.status == "pending" %}
-                                <div class="milestone-actions-box">
+                                <div style="margin-top: 12px;">
                                     <form method="POST" action="/contracts/{{ contract_id }}/milestones/{{ m.id }}/start" class="inline-form">
-                                        <button type="submit" class="btn-outline-pill btn-sm" style="margin-bottom: 12px;">Mulai Kerjakan (In Progress)</button>
+                                        <button type="submit" class="btn-outline-pill btn-sm">Mulai Kerjakan (In Progress)</button>
                                     </form>
                                 </div>
                             {% endif %}
 
                             {% if m.can_submit %}
                                 <div class="milestone-actions-box">
-                                    <form method="POST" action="/contracts/{{ contract_id }}/milestones/{{ m.id }}/deliverable" enctype="multipart/form-data" class="form-stack" style="gap: 10px;">
+                                    <form method="POST" action="/contracts/{{ contract_id }}/milestones/{{ m.id }}/deliverable" enctype="multipart/form-data" class="form-stack" style="gap: 12px;">
                                         <strong style="font-size: 13px;">
                                             {% if m.status == "revision" %}Kirim Revisi Hasil Kerja{% else %}Kirim Hasil Kerja (Deliverable){% endif %}
                                         </strong>
@@ -177,26 +301,28 @@
                         {% endif %}
 
                         {% if is_client && m.status == "in_review" %}
-                            <div class="milestone-actions-box" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                                <span style="font-size: 13px; font-weight: 600;">Review Deliverable:</span>
-                                <form method="POST" action="/contracts/{{ contract_id }}/milestones/{{ m.id }}/review" class="inline-form">
-                                    <input type="hidden" name="decision" value="approve">
-                                    <button type="submit" class="btn-black-pill btn-sm">Approve Milestone</button>
-                                </form>
-                                <form method="POST" action="/contracts/{{ contract_id }}/milestones/{{ m.id }}/review" class="inline-form">
-                                    <input type="hidden" name="decision" value="revision">
-                                    <button type="submit" class="btn-danger-pill btn-sm">Request Revision</button>
-                                </form>
+                            <div class="milestone-actions-box" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                                <span style="font-size: 13px; font-weight: 700;">Review Deliverable Freelancer</span>
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                    <form method="POST" action="/contracts/{{ contract_id }}/milestones/{{ m.id }}/review" class="inline-form">
+                                        <input type="hidden" name="decision" value="approve">
+                                        <button type="submit" class="btn-black-pill btn-sm">Approve Milestone</button>
+                                    </form>
+                                    <form method="POST" action="/contracts/{{ contract_id }}/milestones/{{ m.id }}/review" class="inline-form">
+                                        <input type="hidden" name="decision" value="revision">
+                                        <button type="submit" class="btn-danger-pill btn-sm">Request Revision</button>
+                                    </form>
+                                </div>
                             </div>
                         {% endif %}
 
                         {% if is_client && m.status == "approved" %}
                             <div class="milestone-actions-box">
                                 <form method="POST" action="/contracts/{{ contract_id }}/milestones/{{ m.id }}/payment-proof" enctype="multipart/form-data" style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
-                                    <label style="font-size: 13px; font-weight: 600;">
+                                    <label style="font-size: 13px; font-weight: 700;">
                                         {% if m.has_payment_proof %}Perbarui Bukti Transfer P2P:{% else %}Unggah Bukti Transfer P2P (JPG/PNG/PDF):{% endif %}
                                     </label>
-                                    <input type="file" name="payment_proof" required class="form-control" style="width: auto; padding: 6px 10px;">
+                                    <input type="file" name="payment_proof" required class="form-control" style="width: auto; flex: 1; padding: 6px 10px;">
                                     <button type="submit" class="btn-black-pill btn-sm">Unggah Bukti Bayar</button>
                                 </form>
                             </div>
@@ -206,12 +332,13 @@
             </div>
         {% endif %}
 
-        {# =========================
-           Real-Time Chat (Phase 5)
-           ========================= #}
-        <div id="chat" class="surface-card chat-panel" style="margin-top: 24px;">
+        {# Real-Time Chat Panel #}
+        <div id="chat" class="surface-card chat-panel" style="margin-top: 26px;">
             <div class="chat-header-row">
-                <h2 class="section-heading" style="margin: 0;">Diskusi Kontrak (Real-Time Chat)</h2>
+                <div>
+                    <h2 class="section-heading" style="margin: 0;">Diskusi Kontrak (Real-Time Chat)</h2>
+                    <p class="form-hint" style="margin: 3px 0 0 0;">Terhubung langsung via WebSocket antara Client dan Freelancer.</p>
+                </div>
                 <span id="ws-status" class="ws-status">
                     <span class="ws-dot"></span>
                     <span id="ws-status-text">Menghubungkan...</span>
@@ -243,13 +370,11 @@
                     <input type="file" id="chat-attachment" name="attachment" class="form-control" style="width: auto; flex: 1; padding: 7px 10px;">
                     <button type="submit" class="btn-black-pill">Kirim Pesan</button>
                 </div>
-                <span class="form-hint">Mendukung lampiran maks. 10MB (JPG, PNG, WEBP, PDF, ZIP, TXT, MD, Office).</span>
+                <span class="form-hint">Lampiran maks. 10MB (JPG, PNG, WEBP, PDF, ZIP, TXT, MD, Office).</span>
             </form>
         </div>
 
-        {# =========================
-           Post-Contract Reviews & Karma
-           ========================= #}
+        {# Post-Contract Reviews & Karma #}
         <div id="reviews" class="surface-card">
             <h2 class="section-heading">Review &amp; Reputasi (Karma)</h2>
 
@@ -259,12 +384,12 @@
                         <div class="review-item">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
                                 <div>
-                                    <strong>u/{{ r.reviewer_username }}</strong>
-                                    <span class="muted" style="font-size: 12px;">untuk u/{{ r.reviewee_username }}</span>
+                                    <strong class="mono">u/{{ r.reviewer_username }}</strong>
+                                    <span class="muted" style="font-size: 12px;">untuk <span class="mono">u/{{ r.reviewee_username }}</span></span>
                                 </div>
                                 <span class="status-pill status-{{ r.sentiment }}">{{ r.sentiment }}</span>
                             </div>
-                            <p style="margin: 0; font-size: 13px;">{{ r.comment }}</p>
+                            <p style="margin: 0; font-size: 13.5px;">{{ r.comment }}</p>
                         </div>
                     {% endfor %}
                 </div>
@@ -298,6 +423,27 @@
 
     <script>
         (function () {
+            const segWrap = document.getElementById('ms-segments');
+            const pctEl = document.getElementById('ms-progress-pct');
+            const countEl = document.getElementById('ms-progress-count');
+            const remHeading = document.getElementById('ms-remaining-heading');
+            if (segWrap && pctEl && countEl) {
+                const segs = segWrap.querySelectorAll('[data-ms-status]');
+                const total = segs.length;
+                let approved = 0;
+                segs.forEach(function (el) {
+                    if (el.getAttribute('data-ms-status') === 'approved') approved++;
+                });
+                if (total > 0) {
+                    const remaining = total - approved;
+                    pctEl.textContent = Math.round((approved / total) * 100) + '%';
+                    countEl.textContent = approved + ' of ' + total + ' completed';
+                    if (remHeading) {
+                        remHeading.textContent = remaining > 0 ? 'Remaining (' + remaining + ')' : 'Semua milestone telah selesai';
+                    }
+                }
+            }
+
             const box = document.getElementById('chat-messages');
             const form = document.getElementById('chat-form');
             const bodyInput = document.getElementById('chat-body');
