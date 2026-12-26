@@ -4,56 +4,93 @@
 
 {% block content %}
     <div class="container-narrow">
-        <div style="margin-bottom: 16px;">
-            <a href="/jobs" class="muted" style="font-size: 13px;">&larr; Kembali ke Job Board</a>
-        </div>
+        <a href="/jobs" class="back-link">&larr; Kembali ke Job Board</a>
 
-        <div class="page-header">
-            <div>
-                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
-                    <span class="status-pill status-{{ job.status }}">{{ job.status }}</span>
-                    <span class="muted" style="font-size: 13px;">Diposting {{ date_short }}</span>
-                </div>
-                <h1 class="page-title">{{ job.title }}</h1>
+        <section class="orbit-hero" style="padding-top: 6px;">
+            <span class="orbit-eyebrow-pill">
+                <span class="status-pill status-{{ job.status }}" style="padding: 2px 9px;">{{ job.status }}</span>
+                <span>Diposting {{ date_short }}</span>
+            </span>
+            <h1 class="orbit-hero-title" style="font-size: clamp(26px, 3.4vw, 38px);">{{ job.title }}</h1>
+            <div class="orbit-metrics">
+                <span>Client <a href="/u/{{ client_username }}" class="mono"><strong>u/{{ client_username }}</strong></a></span>
+                <span class="slash">/</span>
+                <span style="text-transform: capitalize;"><strong>{{ job.budget_type }}</strong></span>
+                <span class="slash">/</span>
+                <span><strong>{{ proposals_count }}</strong> proposal masuk</span>
             </div>
 
             {% if is_owner %}
-                <div style="display: flex; align-items: center; gap: 8px;">
-                    <a href="/jobs/{{ job.slug }}/edit" class="btn-outline-pill">Edit Lowongan</a>
+                <div style="display: inline-flex; align-items: center; gap: 8px; margin-top: 16px;">
+                    <a href="/jobs/{{ job.slug }}/edit" class="btn-outline-pill btn-sm">Edit Lowongan</a>
                     <form method="POST" action="/jobs/{{ job.slug }}/delete" class="inline-form" onsubmit="return confirm('Hapus lowongan ini?');">
-                        <button type="submit" class="btn-danger-pill">Hapus</button>
+                        <button type="submit" class="btn-danger-pill btn-sm">Hapus</button>
                     </form>
                 </div>
             {% endif %}
-        </div>
+        </section>
 
         <div class="surface-card">
             <div class="meta-grid">
                 <div class="meta-box">
-                    <div class="meta-box-label">Client</div>
+                    <div class="meta-box-top">
+                        <span class="meta-box-label">Client</span>
+                        <span class="icon-chip chip-peach" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="8" r="4"></circle>
+                                <path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"></path>
+                            </svg>
+                        </span>
+                    </div>
                     <div class="meta-box-value">
-                        <a href="/u/{{ client_username }}">u/{{ client_username }}</a>
+                        <a href="/u/{{ client_username }}" class="mono">u/{{ client_username }}</a>
                         <span class="mono muted" style="font-size: 12px;">({{ client_karma }})</span>
                     </div>
                 </div>
+
                 <div class="meta-box">
-                    <div class="meta-box-label">Tipe Budget</div>
+                    <div class="meta-box-top">
+                        <span class="meta-box-label">Tipe Budget</span>
+                        <span class="icon-chip chip-lavender" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="7" width="20" height="14" rx="2"></rect>
+                                <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>
+                            </svg>
+                        </span>
+                    </div>
                     <div class="meta-box-value" style="text-transform: capitalize;">{{ job.budget_type }}</div>
                 </div>
+
                 <div class="meta-box">
-                    <div class="meta-box-label">Rentang Budget</div>
-                    <div class="meta-box-value">Rp {{ budget_min_fmt }} - {{ budget_max_fmt }}</div>
+                    <div class="meta-box-top">
+                        <span class="meta-box-label">Rentang Budget</span>
+                        <span class="icon-chip chip-mint" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="meta-box-value mono">Rp {{ budget_min_fmt }} &ndash; {{ budget_max_fmt }}</div>
                 </div>
+
                 <div class="meta-box">
-                    <div class="meta-box-label">Total Pelamar</div>
-                    <div class="meta-box-value">{{ proposals_count }} proposal</div>
+                    <div class="meta-box-top">
+                        <span class="meta-box-label">Total Pelamar</span>
+                        <span class="icon-chip chip-sky" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="meta-box-value tabular">{{ proposals_count }} proposal</div>
                 </div>
             </div>
 
             {% if !tags.is_empty() %}
-                <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px;">
+                <div style="display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 22px;">
                     {% for tag in tags %}
-                        <a href="/jobs?tag={{ tag.slug }}" class="skill-pill" style="background-color: var(--bg-page); border-color: var(--border-light);">
+                        <a href="/jobs?tag={{ tag.slug }}" class="skill-pill">
                             {{ tag.name }}
                         </a>
                     {% endfor %}
@@ -68,10 +105,10 @@
 
         {% if can_view_contract %}
             {% if let Some(cid) = contract_id %}
-                <div class="surface-card" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background-color: #F0FDF4; border-color: #BBF7D0;">
+                <div class="surface-card" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; background-color: rgba(220, 252, 231, 0.72);">
                     <div>
-                        <strong style="display: block; margin-bottom: 2px;">Kontrak Kerja Aktif Tersedia</strong>
-                        <span class="muted" style="font-size: 13px;">Kelola milestone, deliverable, pembayaran P2P, dan invoice di Workspace.</span>
+                        <strong style="display: block; font-size: 15px; margin-bottom: 2px;">Kontrak Kerja Aktif Tersedia (#{{ cid }})</strong>
+                        <span style="font-size: 13px; color: #065F46;">Kelola milestone, deliverable, diskusi real-time, pembayaran P2P, dan invoice di Workspace.</span>
                     </div>
                     <a href="/contracts/{{ cid }}" class="btn-black-pill">Buka Contract Workspace &rarr;</a>
                 </div>
@@ -85,8 +122,8 @@
                     {% if let Some(mp) = my_proposal %}
                         <div class="notice notice-success" style="margin-bottom: 0;">
                             Anda sudah mengirim proposal pada <span class="mono">{{ mp.created_at }}</span>.
-                            Penawaran: <strong>Rp {{ mp.bid_formatted }}</strong>
-                            ({{ mp.estimated_days }} hari) &mdash;
+                            Penawaran: <strong class="mono">Rp {{ mp.bid_formatted }}</strong>
+                            (<span class="mono">{{ mp.estimated_days }} hari</span>) &mdash;
                             Status: <span class="status-pill status-{{ mp.status }}">{{ mp.status }}</span>
                         </div>
                     {% else if job.status != "open" %}
@@ -96,18 +133,18 @@
                             Verifikasi email Anda terlebih dahulu untuk mengirim proposal.
                         </div>
                     {% else %}
-                        <div class="notice" style="background-color: var(--bg-page);">
+                        <div class="notice">
                             Sisa kuota lamaran harian Anda: <strong class="mono">{{ u.daily_quota_remaining }} / 5</strong>
                         </div>
                         <form method="POST" action="/jobs/{{ job.slug }}/proposals" class="form-stack">
                             <div class="form-grid-2">
                                 <div class="form-field">
                                     <label for="bid_amount" class="form-label">Penawaran (Rp)</label>
-                                    <input type="number" id="bid_amount" name="bid_amount" class="form-control" value="{{ job.budget_min }}" min="1000" required>
+                                    <input type="number" id="bid_amount" name="bid_amount" class="form-control mono" value="{{ job.budget_min }}" min="1000" required>
                                 </div>
                                 <div class="form-field">
                                     <label for="estimated_days" class="form-label">Estimasi Pengerjaan (Hari)</label>
-                                    <input type="number" id="estimated_days" name="estimated_days" class="form-control" value="7" min="1" max="365" required>
+                                    <input type="number" id="estimated_days" name="estimated_days" class="form-control mono" value="7" min="1" max="365" required>
                                 </div>
                             </div>
                             <div class="form-field">
@@ -124,8 +161,11 @@
                 </div>
             {% endif %}
         {% else %}
-            <div class="surface-card" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
-                <span>Tertarik mengerjakan proyek ini? Masuk atau daftar sebagai freelancer.</span>
+            <div class="surface-card" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
+                <div>
+                    <strong style="display: block; margin-bottom: 2px;">Tertarik mengerjakan proyek ini?</strong>
+                    <span class="muted" style="font-size: 13px;">Masuk atau daftar gratis sebagai freelancer untuk mengajukan proposal.</span>
+                </div>
                 <div style="display: flex; gap: 8px;">
                     <a href="/login" class="btn-outline-pill">Login</a>
                     <a href="/register" class="btn-black-pill">Daftar Gratis</a>
@@ -134,39 +174,43 @@
         {% endif %}
 
         {% if is_owner %}
-            <div class="surface-card">
-                <h2 class="section-heading">Perbandingan Proposal ({{ proposals.len() }})</h2>
+            <div class="surface-card" style="padding: 24px 0 8px;">
+                <div class="section-header-row" style="padding: 0 24px;">
+                    <h2 class="section-heading" style="margin: 0;">Proposal Overview</h2>
+                    <span class="count-pill">{{ proposals.len() }} kandidat</span>
+                </div>
+
                 {% if proposals.is_empty() %}
-                    <p class="muted" style="margin: 0;">Belum ada proposal yang masuk.</p>
+                    <p class="muted" style="margin: 0; padding: 0 24px 16px;">Belum ada proposal yang masuk.</p>
                 {% else %}
                     <div class="table-wrap">
                         <table class="data-table">
                             <thead>
                                 <tr>
-                                    <th>Freelancer</th>
+                                    <th style="padding-left: 24px;">Freelancer</th>
                                     <th>Penawaran</th>
                                     <th>Estimasi</th>
                                     <th>Cover Letter</th>
                                     <th>Status</th>
-                                    <th>Aksi</th>
+                                    <th style="padding-right: 24px;">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {% for proposal in proposals %}
                                     <tr>
-                                        <td>
-                                            <a href="/u/{{ proposal.freelancer_username }}" style="font-weight: 600;">
+                                        <td style="padding-left: 24px;">
+                                            <a href="/u/{{ proposal.freelancer_username }}" class="mono" style="font-weight: 700;">
                                                 u/{{ proposal.freelancer_username }}
                                             </a>
-                                            <div class="muted mono" style="font-size: 12px;">karma: {{ proposal.freelancer_karma }}</div>
+                                            <div class="muted mono" style="font-size: 11.5px;">karma {{ proposal.freelancer_karma }}</div>
                                         </td>
-                                        <td style="font-weight: 600; white-space: nowrap;">Rp {{ proposal.bid_formatted }}</td>
-                                        <td style="white-space: nowrap;">{{ proposal.estimated_days }} hari</td>
-                                        <td style="white-space: pre-line;">{{ proposal.cover_letter }}</td>
+                                        <td class="mono" style="font-weight: 700; white-space: nowrap;">Rp {{ proposal.bid_formatted }}</td>
+                                        <td class="mono" style="white-space: nowrap;">{{ proposal.estimated_days }} hari</td>
+                                        <td style="white-space: pre-line; max-width: 320px;">{{ proposal.cover_letter }}</td>
                                         <td>
                                             <span class="status-pill status-{{ proposal.status }}">{{ proposal.status }}</span>
                                         </td>
-                                        <td>
+                                        <td style="padding-right: 24px;">
                                             {% if !proposal.is_accepted %}
                                                 <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                                                     {% if job.status == "open" %}
@@ -185,7 +229,7 @@
                                                 </div>
                                             {% else %}
                                                 {% if let Some(cid) = contract_id %}
-                                                    <a href="/contracts/{{ cid }}" class="btn-black-pill btn-sm">Workspace</a>
+                                                    <a href="/contracts/{{ cid }}" class="btn-black-pill btn-sm">Workspace &rarr;</a>
                                                 {% else %}
                                                     <span class="muted">Diterima</span>
                                                 {% endif %}

@@ -4,18 +4,25 @@
 
 {% block content %}
     <div class="container-narrow">
-        <div class="page-header">
-            <div>
-                <h1 class="page-title">Pasang Lowongan Baru</h1>
-                <p class="page-subtitle">Publikasikan proyek Anda secara gratis tanpa biaya komisi.</p>
+        <a href="/jobs" class="back-link">&larr; Kembali ke Job Board</a>
+
+        <section class="orbit-hero" style="padding-top: 6px;">
+            <span class="orbit-eyebrow-pill">0% Biaya Pasang &middot; Kontrak P2P</span>
+            <h1 class="orbit-hero-title" style="font-size: 34px;">Pasang Lowongan Baru</h1>
+            <div class="orbit-metrics">
+                <span>Publikasikan proyek gratis</span>
+                <span class="slash">/</span>
+                <span>Bandingkan proposal</span>
+                <span class="slash">/</span>
+                <span>Bayar per milestone</span>
             </div>
-        </div>
+        </section>
 
         <div class="surface-card">
             <form method="POST" action="/jobs" class="form-stack">
                 <div class="form-field">
                     <label for="title" class="form-label">Judul Proyek</label>
-                    <input type="text" id="title" name="title" class="form-control" required placeholder="Contoh: Bangun Landing Page SaaS dengan Rust Axum">
+                    <input type="text" id="title" name="title" class="form-control" required placeholder="Contoh: Bangun Internal Dashboard dengan Rust Axum">
                 </div>
 
                 <div class="form-grid-2">
@@ -32,17 +39,17 @@
                 <div class="form-grid-2">
                     <div class="form-field">
                         <label for="budget_min" class="form-label">Budget Minimum (Rp)</label>
-                        <input type="number" id="budget_min" name="budget_min" class="form-control" value="1000000" min="0" required>
+                        <input type="number" id="budget_min" name="budget_min" class="form-control mono" value="1000000" min="0" required>
                     </div>
                     <div class="form-field">
                         <label for="budget_max" class="form-label">Budget Maksimum (Rp)</label>
-                        <input type="number" id="budget_max" name="budget_max" class="form-control" value="3000000" min="0" required>
+                        <input type="number" id="budget_max" name="budget_max" class="form-control mono" value="3000000" min="0" required>
                     </div>
                 </div>
 
                 {% if !tags.is_empty() %}
                     <div class="form-field">
-                        <span class="form-label">Skill Tag yang Tersedia</span>
+                        <span class="form-label">Pilih Skill Tag</span>
                         <div class="tag-checkbox-grid">
                             {% for tag in tags %}
                                 <label class="tag-checkbox-pill">
@@ -55,14 +62,14 @@
                 {% endif %}
 
                 <div class="form-field">
-                    <label for="tags_input" class="form-label">Tag Tambahan</label>
+                    <label for="tags_input" class="form-label">Tag Tambahan (Opsional)</label>
                     <input type="text" id="tags_input" name="tags_input" class="form-control" placeholder="Pisahkan dengan koma, mis: Go, Docker, Figma">
                 </div>
 
                 <div class="form-field">
                     <label for="description" class="form-label">Deskripsi Pekerjaan (Markdown)</label>
-                    <textarea id="description" name="description" rows="10" class="form-control" required></textarea>
-                    <span class="form-hint">Mendukung Markdown standar. HTML mentah akan disanitasi otomatis.</span>
+                    <textarea id="description" name="description" rows="10" class="form-control" required placeholder="Jelaskan ruang lingkup, deliverable, dan kualifikasi teknis..."></textarea>
+                    <span class="form-hint">Mendukung Markdown standar. HTML mentah disanitasi otomatis dari XSS.</span>
                 </div>
 
                 <div class="form-actions">

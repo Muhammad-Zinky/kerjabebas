@@ -4,12 +4,12 @@
 
 {% block content %}
     <div class="container-narrow">
-        <div class="page-header">
-            <div>
-                <h1 class="page-title">Edit Profil</h1>
-                <p class="page-subtitle mono">u/{{ profile.username }}</p>
-            </div>
-        </div>
+        <a href="/u/{{ profile.username }}" class="back-link">&larr; Kembali ke Profil</a>
+
+        <section class="orbit-hero" style="padding-top: 4px;">
+            <span class="orbit-eyebrow-pill mono">u/{{ profile.username }}</span>
+            <h1 class="orbit-hero-title" style="font-size: 34px;">Edit Profil</h1>
+        </section>
 
         <div class="surface-card">
             <form method="POST" action="/profile" class="form-stack">
@@ -19,22 +19,24 @@
                 </div>
 
                 <div class="form-field">
-                    <label for="bio" class="form-label">Bio</label>
-                    <textarea id="bio" name="bio" rows="5" class="form-control" placeholder="Ceritakan keahlian dan pengalaman Anda...">{% if let Some(b) = profile.bio %}{{ b }}{% endif %}</textarea>
+                    <label for="bio" class="form-label">Bio &amp; Ringkasan Keahlian</label>
+                    <textarea id="bio" name="bio" rows="5" class="form-control" placeholder="Ceritakan keahlian utama, stack teknologi, dan pengalaman Anda...">{% if let Some(b) = profile.bio %}{{ b }}{% endif %}</textarea>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-field">
+                        <label for="github" class="form-label">GitHub URL</label>
+                        <input type="url" id="github" name="github" class="form-control" value="{{ github }}" placeholder="https://github.com/username">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="linkedin" class="form-label">LinkedIn URL</label>
+                        <input type="url" id="linkedin" name="linkedin" class="form-control" value="{{ linkedin }}" placeholder="https://linkedin.com/in/username">
+                    </div>
                 </div>
 
                 <div class="form-field">
-                    <label for="github" class="form-label">GitHub URL</label>
-                    <input type="url" id="github" name="github" class="form-control" value="{{ github }}" placeholder="https://github.com/username">
-                </div>
-
-                <div class="form-field">
-                    <label for="linkedin" class="form-label">LinkedIn URL</label>
-                    <input type="url" id="linkedin" name="linkedin" class="form-control" value="{{ linkedin }}" placeholder="https://linkedin.com/in/username">
-                </div>
-
-                <div class="form-field">
-                    <label for="website" class="form-label">Website URL</label>
+                    <label for="website" class="form-label">Website / Portfolio URL</label>
                     <input type="url" id="website" name="website" class="form-control" value="{{ website }}" placeholder="https://example.com">
                 </div>
 

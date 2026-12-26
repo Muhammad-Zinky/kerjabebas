@@ -3,60 +3,89 @@
 {% block title %}Job Board — KerjaBebas{% endblock %}
 
 {% block subnav %}
-    <div class="subnav-filter">
-        <form method="GET" action="/jobs" class="subnav-filter-inner">
-            <div class="filter-segment">
-                <svg class="filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <circle cx="11" cy="11" r="7"></circle>
-                    <path d="M20 20l-3.5-3.5"></path>
-                </svg>
-                <input type="text" id="q" name="q" value="{{ filter_q }}" class="filter-input" placeholder="Cari proyek atau kata kunci..." aria-label="Cari proyek">
-            </div>
-
-            <div class="filter-segment">
-                <svg class="filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
-                    <circle cx="7" cy="7" r="1.5"></circle>
-                </svg>
-                <select id="tag" name="tag" class="filter-select" aria-label="Skill Tag">
-                    <option value="">Semua Skill Tag</option>
-                    {% for tag in tags %}
-                        <option value="{{ tag.slug }}" {% if filter_tag == tag.slug %}selected{% endif %}>{{ tag.name }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="filter-segment">
-                <svg class="filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <rect x="2" y="7" width="20" height="14" rx="2"></rect>
-                    <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>
-                </svg>
-                <select id="budget_type" name="budget_type" class="filter-select" aria-label="Tipe Budget">
-                    <option value="">Semua Tipe Budget</option>
-                    <option value="fixed" {% if filter_budget_type == "fixed" %}selected{% endif %}>Fixed Price</option>
-                    <option value="hourly" {% if filter_budget_type == "hourly" %}selected{% endif %}>Hourly Rate</option>
-                </select>
-            </div>
-
-            <div class="filter-segment">
-                <svg class="filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-                </svg>
-                <div class="filter-budget-group">
-                    <input type="number" id="budget_min" name="budget_min" value="{{ filter_budget_min }}" min="0" class="filter-input" placeholder="Min Rp" aria-label="Budget Minimum">
-                    <span class="muted">-</span>
-                    <input type="number" id="budget_max" name="budget_max" value="{{ filter_budget_max }}" min="0" class="filter-input" placeholder="Max Rp" aria-label="Budget Maksimum">
-                </div>
-            </div>
-
-            <div class="filter-actions">
-                <button type="submit" class="btn-filter-apply">Cari</button>
-                {% if has_active_filters %}
-                    <a href="/jobs" class="btn-filter-reset">Reset</a>
+    <section class="orbit-hero">
+        <span class="orbit-eyebrow-pill">Marketplace Freelance Terbuka &middot; P2P Direct</span>
+        <h1 class="orbit-hero-title">Proyek terbuka hari ini</h1>
+        <div class="orbit-metrics">
+            <span><strong>{{ total_jobs }}</strong> lowongan aktif</span>
+            <span class="slash">/</span>
+            {% if let Some(u) = user %}
+                {% if u.is_freelancer %}
+                    <span><strong>{{ u.daily_quota_remaining }} dari 5</strong> kuota tersisa</span>
+                    <span class="slash">/</span>
                 {% endif %}
+            {% endif %}
+            <span><strong>0%</strong> komisi platform</span>
+        </div>
+    </section>
+
+    {% if !sidebar_tags.is_empty() %}
+        <div class="highlight-strip" aria-label="Kategori Skill Populer">
+            <a href="/jobs" class="highlight-chip {% if filter_tag.is_empty() %}is-active{% endif %}">
+                <span class="chip-dot"></span>
+                <span>Semua Proyek</span>
+            </a>
+            {% for tag in sidebar_tags %}
+                <a href="/jobs?tag={{ tag.slug }}" class="highlight-chip {% if filter_tag == tag.slug %}is-active{% endif %}">
+                    <span class="chip-dot"></span>
+                    <span>{{ tag.name }}</span>
+                </a>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="GET" action="/jobs" class="floating-filter-bar">
+        <div class="filter-segment">
+            <svg class="filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="M20 20l-3.5-3.5"></path>
+            </svg>
+            <input type="text" id="q" name="q" value="{{ filter_q }}" class="filter-input" placeholder="Cari proyek atau kata kunci..." aria-label="Cari proyek">
+        </div>
+
+        <div class="filter-segment">
+            <svg class="filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                <circle cx="7" cy="7" r="1.5"></circle>
+            </svg>
+            <select id="tag" name="tag" class="filter-select" aria-label="Skill Tag">
+                <option value="">Semua Skill Tag</option>
+                {% for tag in tags %}
+                    <option value="{{ tag.slug }}" {% if filter_tag == tag.slug %}selected{% endif %}>{{ tag.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-segment">
+            <svg class="filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="2" y="7" width="20" height="14" rx="2"></rect>
+                <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>
+            </svg>
+            <select id="budget_type" name="budget_type" class="filter-select" aria-label="Tipe Budget">
+                <option value="">Semua Tipe Budget</option>
+                <option value="fixed" {% if filter_budget_type == "fixed" %}selected{% endif %}>Fixed Price</option>
+                <option value="hourly" {% if filter_budget_type == "hourly" %}selected{% endif %}>Hourly Rate</option>
+            </select>
+        </div>
+
+        <div class="filter-segment">
+            <svg class="filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+            <div class="filter-budget-group">
+                <input type="number" id="budget_min" name="budget_min" value="{{ filter_budget_min }}" min="0" class="filter-input mono" placeholder="Min Rp" aria-label="Budget Minimum">
+                <span class="muted">&ndash;</span>
+                <input type="number" id="budget_max" name="budget_max" value="{{ filter_budget_max }}" min="0" class="filter-input mono" placeholder="Max Rp" aria-label="Budget Maksimum">
             </div>
-        </form>
-    </div>
+        </div>
+
+        <div class="filter-actions">
+            {% if has_active_filters %}
+                <a href="/jobs" class="btn-outline-pill btn-sm">Reset</a>
+            {% endif %}
+            <button type="submit" class="btn-black-pill">Cari Proyek</button>
+        </div>
+    </form>
 {% endblock %}
 
 {% block content %}
@@ -66,19 +95,19 @@
                 {% if let Some(u) = user %}
                     {% if u.is_freelancer %}
                         <p class="promo-card-eyebrow">Kuota Harian</p>
-                        <h2 class="promo-card-title">Sisa {{ u.daily_quota_remaining }} / 5 Lamaran Gratis</h2>
-                        <p class="promo-card-desc">KerjaBebas 100% gratis dengan 0% komisi. Tingkatkan karma untuk kuota lebih besar.</p>
+                        <h2 class="promo-card-title">Sisa <span class="mono">{{ u.daily_quota_remaining }}/5</span> Lamaran Gratis</h2>
+                        <p class="promo-card-desc">KerjaBebas 100% gratis dengan 0% komisi. Bangun reputasi karma dari proyek selesai.</p>
                         <a href="/u/{{ u.username }}" class="btn-blue-pill">Lihat Profil</a>
                     {% else %}
                         <p class="promo-card-eyebrow">KerjaBebas</p>
                         <h2 class="promo-card-title">100% Gratis, 0% Komisi</h2>
-                        <p class="promo-card-desc">Pasang lowongan dan temukan talenta terbaik tanpa biaya platform.</p>
+                        <p class="promo-card-desc">Pasang lowongan proyek dan kelola milestone P2P langsung tanpa biaya platform.</p>
                         <a href="/jobs/create" class="btn-blue-pill">Pasang Lowongan</a>
                     {% endif %}
                 {% else %}
                     <p class="promo-card-eyebrow">KerjaBebas</p>
                     <h2 class="promo-card-title">100% Gratis, 0% Komisi</h2>
-                    <p class="promo-card-desc">Marketplace freelance bebas potongan. Lamar proyek dengan kuota harian gratis.</p>
+                    <p class="promo-card-desc">Marketplace freelance bebas potongan dengan kuota lamaran harian gratis &amp; pembayaran P2P.</p>
                     <a href="/register" class="btn-blue-pill">Daftar Gratis</a>
                 {% endif %}
             </div>
@@ -97,7 +126,7 @@
                 <div class="sidebar-filters-header">
                     <h3 class="sidebar-filters-title">Filters</h3>
                     {% if has_sidebar_filters %}
-                        <a href="/jobs" class="muted" style="font-size: 12px;">Reset</a>
+                        <a href="/jobs" class="muted" style="font-size: 12px; font-weight: 700;">Reset</a>
                     {% endif %}
                 </div>
 
@@ -144,12 +173,12 @@
         <section class="board-main">
             <div class="board-header">
                 <div class="board-title-wrap">
-                    <h1 class="board-title">Available Jobs</h1>
+                    <h2 class="board-title">Available Jobs</h2>
                     <span class="count-pill">{{ total_jobs }}</span>
                 </div>
 
                 <div class="sort-control">
-                    <span>Sort by:</span>
+                    <span>Sort by</span>
                     <select class="sort-select" aria-label="Urutkan lowongan">
                         <option value="latest" selected>Terbaru</option>
                     </select>
@@ -157,9 +186,9 @@
             </div>
 
             {% if jobs.is_empty() %}
-                <div class="surface-card" style="text-align: center; padding: 48px 24px;">
-                    <p style="font-size: 16px; font-weight: 600; margin: 0 0 8px 0;">Belum ada lowongan yang cocok</p>
-                    <p class="muted" style="margin: 0 0 18px 0;">Coba ubah kata kunci pencarian atau reset filter Anda.</p>
+                <div class="surface-card" style="text-align: center; padding: 52px 24px;">
+                    <p style="font-size: 16.5px; font-weight: 700; margin: 0 0 8px 0;">Belum ada lowongan yang cocok</p>
+                    <p class="muted" style="margin: 0 0 20px 0;">Coba ubah kata kunci pencarian atau reset filter aktif Anda.</p>
                     <a href="/jobs" class="btn-black-pill">Reset Filter</a>
                 </div>
             {% else %}
@@ -177,9 +206,9 @@
                                         <a href="/u/{{ job.client_username }}">u/{{ job.client_username }}</a>
                                         <span class="mono muted">({{ job.client_karma }})</span>
                                     </div>
-                                    <h2 class="job-card-title">
+                                    <h3 class="job-card-title">
                                         <a href="/jobs/{{ job.slug }}">{{ job.title }}</a>
-                                    </h2>
+                                    </h3>
                                 </div>
 
                                 {% if !job.tags.is_empty() %}
@@ -193,8 +222,8 @@
 
                             <div class="job-card-bottom">
                                 <div>
-                                    <div class="job-card-budget">
-                                        {{ job.budget_label }}{% if job.is_hourly %}<span class="muted" style="font-weight: 500;">/jam</span>{% endif %}
+                                    <div class="job-card-budget mono">
+                                        {{ job.budget_label }}{% if job.is_hourly %}<span class="muted" style="font-family: var(--font-sans); font-size: 12px; font-weight: 600;">/jam</span>{% endif %}
                                     </div>
                                     <div class="job-card-applicants">{{ job.proposals_count }} pelamar</div>
                                 </div>
